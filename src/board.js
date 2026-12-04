@@ -97,6 +97,7 @@ function partyUpdate(dt) {
     case 'wait': if (P.t > (P.wt || 1.3)) { const f = P.after; P.after = null; f ? f() : nextTurn(); } break;
     case 'bonus': if (P.t > 2.6 && (A || P.pl.every(q => q.bot) || P.t > 7)) { P.bi++; if (P.bi >= P.bonus.length) go('end'); else P.t = 0; } break;
     case 'end': if (P.t > 2 && (A || P.t > 12)) { MOUSE.click = false; go('stats'); } break;
+    case 'vote': voteUpdate(P, dt); break;
     case 'stats': if (P.t > .6 && (A || P.t > 14)) { MOUSE.click = false; const st = P.story; APP.goMenu(); if (st != null) storyAfter(P); } break;
   }
   for (const q of P.pl) { const n = P.nodes[q.node]; const same = P.pl.filter(o => o.node === q.node), idx = same.indexOf(q); const tx = n.x + (same.length > 1 ? (idx - (same.length - 1) / 2) * 22 : 0), ty = n.y - (same.length > 1 ? idx % 2 * 8 : 0); q.ox = lerp(q.ox || tx, tx, .3); q.oy = lerp(q.oy || ty, ty, .3); }
@@ -179,21 +180,25 @@ const EVENTS = [
 function doEvent(p) { const e = pick(EVENTS); e[0](p); say(e[1]); SFX.pop(); }
 function nextTurn() {
   const P = PT; P.cur++; MOUSE.click = false;
-  if (P.cur >= P.pl.length) { P.cur = -1; startPartyMini(); return; }
+  if (P.cur >= P.pl.length) { P.cur = -1; beginPartyMini(); return; }
   go('turn');
 }
 function pickGame(n) {
-  const pool = GAMES.filter(g => !PT.used.has(g.id) && !SV.off[g.id] && (n > 2 || !g.noDuel)); if (!pool.length) PT.used.clear();
-  const gm = pick(pool.length ? pool : GAMES); PT.used.add(gm.id); return gm;
+  const ok = g => !g.boss && inSeason(g) && !SV.off[g.id] && (n > 2 || !g.noDuel); let pool = GAMES.filter(g => ok(g) && !PT.used.has(g.id)); if (!pool.length) { PT.used.clear(); pool = GAMES.filter(ok); }
+  const fav = pool.filter(g => SV.fav && SV.fav[g.id]); const gm = fav.length && Math.random() < .3 ? pick(fav) : pick(pool.length ? pool : GAMES.filter(g => !g.boss)); PT.used.add(gm.id); return gm;
 }
-function startPartyMini() {
-  const P = PT, blue = P.pl.filter(p => p.land === 'blue').length; const teams = P.teams || (P.pl.length === 4 && blue === 2);
-  const gm = pickGame(P.pl.length); APP.scene = 'mini';
-  startMini(gm, P.pl.map(p => ({ slot: p.slot, hero: p.hero, bot: p.bot, nick: p.nick, team: P.teams ? p.team : p.land === 'blue' ? 0 : 1 })), { teams, onEnd: res => {
+function startPartyMini(gm, plan) {
+  const P = PT; plan = plan || {}; const blue = P.pl.filter(p => p.land === 'blue').length;
+  const teams = !plan.coop && !plan.boss && (P.teams || !!plan.vs1 || (P.pl.length === 4 && blue === 2));
+  gm = gm || pickGame(P.pl.length); APP.scene = 'mini';
+  startMini(gm, P.pl.map(p => ({ slot: p.slot, hero: p.hero, bot: p.bot, nick: p.nick, team: P.teams ? p.team : plan.vs1 ? (p === plan.solo ? 0 : 1) : p.land === 'blue' ? 0 : 1 })), { teams, vs1: !!plan.vs1 && !P.teams, coop: plan.coop, onEnd: (res, S) => {
     APP.scene = 'party';
-    res.forEach(r => { const p = P.pl[r.i]; let v = teams ? (r.place === 1 ? 10 : 0) : [0, 10, 5, 2, 0][r.place] || 0; if (p.bell) { v *= 2; p.bell = 0; } p.coins += v; p.earned += v; if (r.place === 1) p.wins++; if (v) floatText('+' + v, p.ox, p.oy - 40, PC[p.slot]); });
+    const give = (p, v) => { if (p.bell && v > 0) { v *= 2; p.bell = 0; } p.coins = Math.max(0, p.coins + v); if (v > 0) p.earned += v; if (v) floatText((v > 0 ? '+' : '−') + Math.abs(v), p.ox, p.oy - 40, v > 0 ? PC[p.slot] : '#E5484D'); };
+    if (plan.boss) { const top = Math.max(...S.pl.map(q => q.sc)); S.pl.forEach(q => { const p = P.pl[q.i]; if (S.bossDead) { give(p, 5 + (q.sc === top && top > 0 ? 5 : 0)); if (q.sc === top) p.wins++; } else give(p, -3); }); say(S.bossDead ? ['Босс повержен! Всем +5, лучшему стрелку ещё +5.', 'Boss defeated! +5 for all, +5 more for the top shooter.'] : ['Босс устоял и забрал по 3 монеты.', 'The boss held on and took 3 coins from each.']); if (S.bossDead && S.pl.some(q => !q.bot)) cnt('bosses'); }
+    else if (plan.coop) { res.forEach(r => give(P.pl[r.i], S.coopOk ? 6 : 0)); say(S.coopOk ? ['Кооп удался: всем по 6 монет!', 'Co-op success: 6 coins each!'] : ['Кооп не удался. В другой раз!', 'Co-op failed. Next time!']); if (S.coopOk && S.pl.some(q => !q.bot)) cnt('coopWins'); }
+    else res.forEach(r => { const p = P.pl[r.i]; const v = plan.vs1 && !P.teams ? (r.place === 1 ? (p === plan.solo ? 15 : 5) : 0) : teams ? (r.place === 1 ? 10 : 0) : [0, 10, 5, 2, 0][r.place] || 0; give(p, v); if (r.place === 1) p.wins++; });
     P.turn++; if (P.turn > P.max) { startBonus(); return; }
-    if (finale() && !P.fin) { P.fin = 1; say(HOST.finale[0]); } else if ((P.turn - 1) % 5 === 0) boardShift(); else quip('round');
+    if (finale() && !P.fin) { P.fin = 1; say(HOST.finale[0]); } else if ((P.turn - 1) % 5 === 0) boardShift(); else if (!plan.boss && !plan.coop) quip('round');
     P.cur = 0; go('turn'); savePartyNow();
   } });
 }
@@ -272,6 +277,7 @@ function partyPanels() {
   const P = PT, p = curP(), cx = W / 2;
   if (P.msg && P.msg.t < 4.5) { const a = Math.min(1, P.msg.t * 4, (4.5 - P.msg.t) * 3); g.globalAlpha = a; const bg = SV.set.big; box(cx - 330, 66, 660, bg ? 74 : 56, 28, C.ink); drawHero(10, cx - 296, bg ? 100 : 92, .5, 1, P.t); wrapText(P.msg.s, cx - 262, bg ? 90 : 94, 570, 16, '#fff', 20); g.globalAlpha = 1; }
   if (P.st === 'intro') { panel(cx - 300, 240, 600, 200); txt(tr(P.def.n[0], P.def.n[1]), cx, 300, 40, C.ink, 'center', FD); txt(P.max + tr(' ходов · звезда стоит ', ' turns · a star costs ') + P.cost + tr(' монет', ' coins') + (P.teams ? tr(' · 2 на 2', ' · 2 vs 2') : ''), cx, 352, 18, C.ink2, 'center', FT, 500); txt(tr('Нажми действие, чтобы начать', 'Press action to start'), cx, 396, 15, C.soft, 'center', FT, 500); }
+  if (P.st === 'vote') drawVote(P);
   if (!p && !['bonus', 'end', 'stats'].includes(P.st)) return;
   const name = p ? pname(p) : '', sp = p ? toScr(p.ox, p.oy) : { x: 0, y: 0 };
   if (P.st === 'turn') { if (P.spoke !== P.turn * 10 + P.cur) { P.spoke = P.turn * 10 + P.cur; speak(tr('Ходит ', '') + name + tr('', '’s turn')); } const a = ease(Math.min(1, P.t * 3)); box(cx - 200, 300 - (1 - a) * 30, 400, 90, 26, PC[p.slot]); txt(tr('Ходит ', '') + name + tr('', '’s turn'), cx, 345 - (1 - a) * 30, 28, '#fff', 'center', FD); }

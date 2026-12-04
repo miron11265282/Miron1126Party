@@ -82,18 +82,19 @@ function showSetup() {
 let GRID_F = 'all';
 function showGrid(mode) {
   APP.screen = mode; const arc = mode === 'arcade';
-  const worlds = ['all', ...Object.keys(WORLDS)];
+  const worlds = ['all', 'fav', ...Object.keys(WORLDS)]; SV.fav = SV.fav || {};
   screen(`<div class="top"><button class="back" data-back>← ${tr('Меню', 'Menu')}</button><h2>${arc ? tr('Мини-аркада', 'Mini arcade') : tr('Свободная игра', 'Free play')}</h2><span class="sp"></span>
   ${arc ? `<span class="pill">${tr('Вход', 'Entry')} <b>${ARCADE_COST}</b> · ${tr('у тебя', 'you have')} <b>${SV.coins}</b></span>` : `<span class="lbl">${tr('Игроков', 'Players')}</span><div class="tabs" id="fn">${[1, 2, 3, 4].map(n => `<button class="tab" data-n="${n}" aria-pressed="${SETUP.n === n}">${n}</button>`).join('')}</div>`}</div>
-  <div class="tabs" style="margin-bottom:14px">${worlds.map(w => `<button class="tab" data-w="${w}" aria-pressed="${GRID_F === w}">${w === 'all' ? tr('Все', 'All') : tr(WORLDS[w].n[0], WORLDS[w].n[1])}</button>`).join('')}
-  ${arc ? '' : `<span class="lbl" style="margin-left:auto;align-self:center">${tr('Правый клик или X — убрать из вечеринки', 'Right click or X — exclude from party')}</span>`}</div>
+  <div class="tabs" style="margin-bottom:14px">${worlds.map(w => `<button class="tab" data-w="${w}" aria-pressed="${GRID_F === w}">${w === 'all' ? tr('Все', 'All') + ' ' + GAMES.filter(g => !g.boss).length : w === 'fav' ? '♥ ' + tr('Любимые', 'Favourites') : tr(WORLDS[w].n[0], WORLDS[w].n[1])}</button>`).join('')}
+  ${arc ? '' : `<span class="lbl" style="margin-left:auto;align-self:center">${tr('X — убрать из вечеринки · F — в любимые', 'X — exclude from party · F — favourite')}</span>`}</div>
   <div class="grid" id="gr"></div>`, r => {
     const fill = () => { const gr = r.querySelector('#gr'); gr.innerHTML = '';
-      GAMES.filter(gm => GRID_F === 'all' || gm.world === GRID_F).forEach(gm => {
+      GAMES.filter(gm => !gm.boss && (GRID_F === 'all' || (GRID_F === 'fav' ? SV.fav[gm.id] : gm.world === GRID_F))).forEach(gm => {
         const b = document.createElement('button'); b.className = 'cab' + (SV.off[gm.id] ? ' off' : ''); const m = SV.med[gm.id] || 0, rec = SV.rec[gm.id];
-        b.innerHTML = `<i class="w" style="background:${WORLDS[gm.world].col}"></i><b>${esc(tr(gm.name[0], gm.name[1]))}</b>${m ? `<em style="color:${MED[m]}">●</em>` : ''}<span>${arc ? (rec != null ? tr('Рекорд ', 'Best ') + Math.round(rec) : tr('Ещё не играл', 'Not played yet')) : tr(WORLDS[gm.world].n[0], WORLDS[gm.world].n[1]) + (SV.off[gm.id] ? tr(' · выключена', ' · off') : '')}</span>`;
-        b.onclick = () => { if (arc) playArcade(gm); else playFree(gm); };
-        b.onkeydown = e => { if (!arc && (e.key === 'x' || e.key === 'Delete')) { e.preventDefault(); b.oncontextmenu(e); } };
+        b.innerHTML = `<i class="w" style="background:${WORLDS[gm.world].col}"></i><b>${esc(tr(gm.name[0], gm.name[1]))}</b>${m ? `<em style="color:${MED[m]}">●</em>` : ''}<span class="fav${SV.fav[gm.id] ? ' on' : ''}" title="${tr('В любимые', 'Favourite')}">♥</span><span>${arc ? (rec != null ? tr('Рекорд ', 'Best ') + Math.round(rec) : tr('Ещё не играл', 'Not played yet')) : tr(WORLDS[gm.world].n[0], WORLDS[gm.world].n[1]) + (SV.off[gm.id] ? tr(' · выключена', ' · off') : '')}</span>`;
+        b.onclick = e => { if (e.target.classList.contains('fav')) { SV.fav[gm.id] ? delete SV.fav[gm.id] : SV.fav[gm.id] = 1; save(); SFX.tick(); fill(); return; } if (arc) playArcade(gm); else playFree(gm); };
+        b.onkeydown = e => { if (e.key === 'f' || e.key === 'а') { e.preventDefault(); SV.fav[gm.id] ? delete SV.fav[gm.id] : SV.fav[gm.id] = 1; save(); SFX.tick(); fill(); r.querySelector(`[data-id="${gm.id}"]`)?.focus(); return; } if (!arc && (e.key === 'x' || e.key === 'Delete')) { e.preventDefault(); b.oncontextmenu(e); } };
+        b.dataset.id = gm.id;
         b.oncontextmenu = e => { e.preventDefault(); if (arc) return; SV.off[gm.id] = !SV.off[gm.id]; if (!SV.off[gm.id]) delete SV.off[gm.id]; save(); fill(); };
         gr.append(b); }); };
     fill();

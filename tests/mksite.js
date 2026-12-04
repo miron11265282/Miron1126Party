@@ -19,7 +19,7 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
     await pg.evaluate(id => { PT = null; APP.scene = 'mini'; startMini(GAMES.find(g => g.id === id), [0, 1, 2, 3].map(i => ({ slot: i, hero: [0, 1, 4, 6][i], bot: 1 + i % 3 })), { onEnd: () => {} }); for (let f = 0; f < 60 * 7.5; f++) miniUpdate(1 / 60); }, id);
     await shot('g_' + id);
   }
-  const games = await pg.evaluate(() => GAMES.map(g => ({ id: g.id, w: g.world, n: g.name[0], h: g.how[0] })));
+  const games = await pg.evaluate(() => GAMES.filter(g => !g.boss).map(g => ({ id: g.id, w: g.world, n: g.name[0], h: g.how[0] })));
   const worlds = await pg.evaluate(() => WORLDS);
   await b.close();
   const by = {}; games.forEach(g => (by[g.w] = by[g.w] || []).push(g));

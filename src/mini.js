@@ -17,13 +17,13 @@ let MG = null; // текущая мини-игра
 // pl: [{slot, hero, bot (0 = человек, 1–3 = бот), team}]
 function startMini(game, pl, opt) {
   const e = ENG[game.eng], seed = (Math.random() * 1e9) | 0;
-  const S = { g: game, e, t: 0, T: game.time || e.time || 30, phase: 'intro', pt: 0, seed, rng: mkRng(seed), done: false, opt: opt || {},
+  const S = { g: game, e, t: 0, T: (opt && opt.trial) ? 10 : game.time || e.time || 30, rec: [], recBest: null, recGain: 0, recT: 0, hist: [], phase: 'intro', pt: 0, seed, rng: mkRng(seed), done: false, opt: opt || {},
     pl: pl.map((q, i) => ({ i, slot: q.slot, hero: q.hero, bot: q.bot, nick: q.nick, team: q.team, sc: 0, out: false, fin: 0, rng: mkRng(seed + 99), bt: { cd: 0 }, ready: !!q.bot })) };
   S.n = S.pl.length; layout(S);
   e.init && e.init(S);
   S.pl.forEach(p => e.initP && e.initP(S, p));
   MG = S; soloInput = S.n === 1 || (S.pl.filter(p => !p.bot).length === 1 && S.pl[0].bot === 0);
-  SV.played[game.id] = (SV.played[game.id] || 0) + 1; save();
+  if (!S.opt.trial) { SV.played[game.id] = (SV.played[game.id] || 0) + 1; save(); } S.args = [game, pl, opt];
   return S;
 }
 function layout(S) {
@@ -47,6 +47,7 @@ function miniUpdate(dt) {
   const bw = botWant(S); readInputs(bw);
   if (S.phase === 'intro') {
     for (const p of S.pl) if (!p.bot && IN[p.slot].aP && S.pt > .4) { p.ready = true; SFX.tick(); }
+    if (!S.opt.trial && S.pt > .4 && S.pl.some(p => !p.bot && IN[p.slot].lP && !p.ready)) { const [gm, pl0, op] = S.args; SFX.ok(); cnt('trials'); startMini(gm, pl0, { trial: true, onEnd: () => startMini(gm, pl0, op) }); return; }
     if (MOUSE.click && S.pt > .4) S.pl.forEach(p => { if (!p.bot) p.ready = true; });
     if (S.pl.every(p => p.ready) && S.pt > (S.opt.fast ? .8 : 1.6)) { S.phase = 'count'; S.pt = 0; SFX.go(); }
     return;
@@ -54,7 +55,7 @@ function miniUpdate(dt) {
   if (S.phase === 'count') { if (S.pt > 1.5) { S.phase = 'play'; S.pt = 0; } return; }
   if (S.phase === 'play') {
     S.t += dt;
-    S.e.upd(S, dt);
+    S.e.upd(S, dt); recTick(S, dt);
     for (const p of S.pl) if (!p.out && S.e.updP) S.e.updP(S, p, dt, IN[p.slot]);
     fxUpdate(dt);
     const alive = S.pl.filter(p => !p.out && !p.fin).length;
@@ -68,14 +69,17 @@ function finishMini(S) {
   const low = S.e.low || S.g.low;
   const val = p => (low ? -p.sc : p.sc);
   let ord;
-  if (S.opt.teams) { // 2 на 2: очки команды складываются
-    const tv = [0, 0]; S.pl.forEach(p => tv[p.team] += val(p)); const wt = tv[0] === tv[1] ? -1 : tv[0] > tv[1] ? 0 : 1;
+  if (S.opt.coop) { // все вместе против цели
+    const sum = S.pl.reduce((a, p) => a + p.sc, 0); S.coopOk = sum >= S.opt.coop; S.res = S.pl.map(p => ({ i: p.i, place: S.coopOk ? 1 : 2, sc: p.sc }));
+  } else if (S.opt.teams) { // команды: сравниваем средний счёт (2 на 2 и 1 против 3)
+    const tv = [0, 0], tn = [0, 0]; S.pl.forEach(p => { tv[p.team] += val(p); tn[p.team]++; }); tv[0] /= tn[0] || 1; tv[1] /= tn[1] || 1; if (S.opt.vs1) tv[0] *= .9; const wt = Math.abs(tv[0] - tv[1]) < 1e-9 ? -1 : tv[0] > tv[1] ? 0 : 1;
     S.res = S.pl.map(p => ({ i: p.i, place: wt < 0 ? 1 : p.team === wt ? 1 : 2, sc: p.sc })); S.teamWin = wt;
   } else {
     ord = [...S.pl].sort((a, b) => val(b) - val(a));
     S.res = S.pl.map(p => ({ i: p.i, place: 1 + ord.filter(q => val(q) > val(p)).length, sc: p.sc }));
   }
-  S.opt.onFinish && S.opt.onFinish(S); ACH.mini(S); SFX.win();
+  if (S.opt.trial) { SFX.ok(); return; }
+  S.opt.onFinish && S.opt.onFinish(S); ACH.mini(S); SFX.win(); if (!S.opt.arcade) partyMedals(S);
   S.pl.forEach(p => { if (S.res[p.i].place === 1) burst(p.box.x + p.box.w / 2, p.box.y + 60, PC[p.slot], 26, 240); });
   SV.stats.games++; save();
 }
@@ -136,6 +140,8 @@ function introCard(S) {
   txt(tr('Управление', 'Controls'), x + 48, y + 330, 15, C.soft, 'left', FT, 600);
   const kn = { a: tr('действие', 'action'), lr: tr('влево / вправо', 'left / right'), lra: tr('влево / вправо + действие', 'left / right + action') }[k];
   txt(kn, x + 48, y + 358, 19, dk ? '#fff' : C.ink, 'left', FT, 600);
+  if (S.opt.trial) txt(tr('Пробный раунд: 10 секунд, очки не считаются', 'Practice: 10 seconds, no score'), x + w - 48, y + 358, 15, C.hot, 'right', FT, 600); else if (S.pl.some(p => !p.bot)) txt(tr('← пробный раунд', '← practice round'), x + w - 48, y + 358, 15, C.soft, 'right', FT, 600);
+  if (S.opt.coop) txt(tr('Кооп: наберите вместе ', 'Co-op: score together ') + S.opt.coop, x + 48, y + 300, 16, C.hot, 'left', FT, 700); if (S.opt.vs1) txt(tr('1 против 3: ', '1 vs 3: ') + pname(S.pl.find(p => p.team === 0)) + tr(' против всех', ' against everyone'), x + 48, y + 300, 16, C.hot, 'left', FT, 700);
   S.pl.forEach((p, i) => {
     const px = x + 48 + i * 150, py = y + 420;
     box(px, py - 30, 136, 62, 18, p.ready ? PC[p.slot] : (dk ? '#2B3037' : '#E7E9EC'));
@@ -148,7 +154,7 @@ function endCard(S) {
   const a = Math.min(1, S.pt * 3);
   g.fillStyle = `rgba(21,23,27,${.35 * a})`; g.fillRect(0, 0, W, H);
   const x = 340, y = 150, w = W - 680, h = 420; box(x, y + (1 - ease(a)) * 40, w, h, 28, C.card);
-  let title = tr('Итоги', 'Results'); if (S.opt.teams) title = S.teamWin < 0 ? tr('Ничья', 'Draw') : tr('Победила команда ', 'Team wins: ') + (S.teamWin + 1);
+  let title = tr('Итоги', 'Results'); if (S.opt.teams) title = S.teamWin < 0 ? tr('Ничья', 'Draw') : S.opt.vs1 ? (S.teamWin === 0 ? tr('Одиночка победил!', 'The loner wins!') : tr('Тройка победила!', 'The trio wins!')) : tr('Победила команда ', 'Team wins: ') + (S.teamWin + 1); if (S.opt.coop) title = S.coopOk ? tr('Вместе справились!', 'Done together!') : tr('Не хватило очков', 'Not enough points'); if (S.opt.trial) title = tr('Пробный раунд окончен', 'Practice is over'); if (S.g.boss) title = S.bossDead ? tr('Босс повержен!', 'Boss defeated!') : tr('Босс устоял', 'The boss survived');
   txt(title, x + 40, y + 60, 30, C.ink, 'left', FD);
   const ord = [...S.res].sort((a, b) => a.place - b.place);
   ord.forEach((r, k) => {
@@ -161,6 +167,7 @@ function endCard(S) {
   });
   if (S.n === 1 && S.medal != null) txt([tr('Без медали', 'No medal'), tr('Бронза', 'Bronze'), tr('Серебро', 'Silver'), tr('Золото', 'Gold')][S.medal] + (S.newRec ? tr(' · новый рекорд!', ' · new record!') : ''), x + 40, y + h - 70, 20, S.medal ? C.hot : C.soft, 'left', FD);
   if (S.pt > 2.6) txt(tr('Нажми действие, чтобы продолжить', 'Press action to continue'), x + w / 2, y + h - 30, 15, C.soft, 'center', FT, 500);
+  drawReplay(S, x + w + 20, y + 40);
 }
 // помощники для механик
 function laneItem(name, x, y, s) { (IT[name] || IT.star)(x, y, s); }

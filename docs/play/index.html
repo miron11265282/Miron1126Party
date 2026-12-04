@@ -179,6 +179,16 @@ body.bigtxt .lead,body.bigtxt .lbl,body.bigtxt .tab,body.bigtxt .who,body.bigtxt
 .mr b{font:800 24px var(--disp)}.mr .nm{font:700 18px var(--disp)}.mr .pt{font:800 18px var(--disp);color:var(--hot)}
 .mr.win{box-shadow:inset 0 0 0 3px var(--hot)}
 .hc canvas{width:44px;height:44px}
+
+/* 1.3 */
+.cab .fav{position:absolute;right:10px;bottom:8px;margin:0;font-size:16px;color:var(--line);cursor:pointer;line-height:1}
+.cab .fav.on{color:#E5484D}
+.cab:hover .fav.on,.cab:focus-visible .fav.on{color:#FF7A7F}
+.day{position:absolute;right:56px;bottom:40px;width:330px;border:0;background:var(--card);border-radius:22px;padding:14px 18px;text-align:left;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;color:var(--ink);font:600 13px var(--txt)}
+.day i{width:10px;height:10px;border-radius:50%;grid-row:span 2}
+.day span{color:var(--soft)}
+.day b{font:800 17px var(--disp);grid-column:2}
+.day:hover,.day:focus-visible{background:var(--ink);color:var(--bg)}
 </style>
 </head>
 <body>
@@ -495,13 +505,13 @@ let MG = null; // текущая мини-игра
 // pl: [{slot, hero, bot (0 = человек, 1–3 = бот), team}]
 function startMini(game, pl, opt) {
   const e = ENG[game.eng], seed = (Math.random() * 1e9) | 0;
-  const S = { g: game, e, t: 0, T: game.time || e.time || 30, phase: 'intro', pt: 0, seed, rng: mkRng(seed), done: false, opt: opt || {},
+  const S = { g: game, e, t: 0, T: (opt && opt.trial) ? 10 : game.time || e.time || 30, rec: [], recBest: null, recGain: 0, recT: 0, hist: [], phase: 'intro', pt: 0, seed, rng: mkRng(seed), done: false, opt: opt || {},
     pl: pl.map((q, i) => ({ i, slot: q.slot, hero: q.hero, bot: q.bot, nick: q.nick, team: q.team, sc: 0, out: false, fin: 0, rng: mkRng(seed + 99), bt: { cd: 0 }, ready: !!q.bot })) };
   S.n = S.pl.length; layout(S);
   e.init && e.init(S);
   S.pl.forEach(p => e.initP && e.initP(S, p));
   MG = S; soloInput = S.n === 1 || (S.pl.filter(p => !p.bot).length === 1 && S.pl[0].bot === 0);
-  SV.played[game.id] = (SV.played[game.id] || 0) + 1; save();
+  if (!S.opt.trial) { SV.played[game.id] = (SV.played[game.id] || 0) + 1; save(); } S.args = [game, pl, opt];
   return S;
 }
 function layout(S) {
@@ -525,6 +535,7 @@ function miniUpdate(dt) {
   const bw = botWant(S); readInputs(bw);
   if (S.phase === 'intro') {
     for (const p of S.pl) if (!p.bot && IN[p.slot].aP && S.pt > .4) { p.ready = true; SFX.tick(); }
+    if (!S.opt.trial && S.pt > .4 && S.pl.some(p => !p.bot && IN[p.slot].lP && !p.ready)) { const [gm, pl0, op] = S.args; SFX.ok(); cnt('trials'); startMini(gm, pl0, { trial: true, onEnd: () => startMini(gm, pl0, op) }); return; }
     if (MOUSE.click && S.pt > .4) S.pl.forEach(p => { if (!p.bot) p.ready = true; });
     if (S.pl.every(p => p.ready) && S.pt > (S.opt.fast ? .8 : 1.6)) { S.phase = 'count'; S.pt = 0; SFX.go(); }
     return;
@@ -532,7 +543,7 @@ function miniUpdate(dt) {
   if (S.phase === 'count') { if (S.pt > 1.5) { S.phase = 'play'; S.pt = 0; } return; }
   if (S.phase === 'play') {
     S.t += dt;
-    S.e.upd(S, dt);
+    S.e.upd(S, dt); recTick(S, dt);
     for (const p of S.pl) if (!p.out && S.e.updP) S.e.updP(S, p, dt, IN[p.slot]);
     fxUpdate(dt);
     const alive = S.pl.filter(p => !p.out && !p.fin).length;
@@ -546,14 +557,17 @@ function finishMini(S) {
   const low = S.e.low || S.g.low;
   const val = p => (low ? -p.sc : p.sc);
   let ord;
-  if (S.opt.teams) { // 2 на 2: очки команды складываются
-    const tv = [0, 0]; S.pl.forEach(p => tv[p.team] += val(p)); const wt = tv[0] === tv[1] ? -1 : tv[0] > tv[1] ? 0 : 1;
+  if (S.opt.coop) { // все вместе против цели
+    const sum = S.pl.reduce((a, p) => a + p.sc, 0); S.coopOk = sum >= S.opt.coop; S.res = S.pl.map(p => ({ i: p.i, place: S.coopOk ? 1 : 2, sc: p.sc }));
+  } else if (S.opt.teams) { // команды: сравниваем средний счёт (2 на 2 и 1 против 3)
+    const tv = [0, 0], tn = [0, 0]; S.pl.forEach(p => { tv[p.team] += val(p); tn[p.team]++; }); tv[0] /= tn[0] || 1; tv[1] /= tn[1] || 1; if (S.opt.vs1) tv[0] *= .9; const wt = Math.abs(tv[0] - tv[1]) < 1e-9 ? -1 : tv[0] > tv[1] ? 0 : 1;
     S.res = S.pl.map(p => ({ i: p.i, place: wt < 0 ? 1 : p.team === wt ? 1 : 2, sc: p.sc })); S.teamWin = wt;
   } else {
     ord = [...S.pl].sort((a, b) => val(b) - val(a));
     S.res = S.pl.map(p => ({ i: p.i, place: 1 + ord.filter(q => val(q) > val(p)).length, sc: p.sc }));
   }
-  S.opt.onFinish && S.opt.onFinish(S); ACH.mini(S); SFX.win();
+  if (S.opt.trial) { SFX.ok(); return; }
+  S.opt.onFinish && S.opt.onFinish(S); ACH.mini(S); SFX.win(); if (!S.opt.arcade) partyMedals(S);
   S.pl.forEach(p => { if (S.res[p.i].place === 1) burst(p.box.x + p.box.w / 2, p.box.y + 60, PC[p.slot], 26, 240); });
   SV.stats.games++; save();
 }
@@ -614,6 +628,8 @@ function introCard(S) {
   txt(tr('Управление', 'Controls'), x + 48, y + 330, 15, C.soft, 'left', FT, 600);
   const kn = { a: tr('действие', 'action'), lr: tr('влево / вправо', 'left / right'), lra: tr('влево / вправо + действие', 'left / right + action') }[k];
   txt(kn, x + 48, y + 358, 19, dk ? '#fff' : C.ink, 'left', FT, 600);
+  if (S.opt.trial) txt(tr('Пробный раунд: 10 секунд, очки не считаются', 'Practice: 10 seconds, no score'), x + w - 48, y + 358, 15, C.hot, 'right', FT, 600); else if (S.pl.some(p => !p.bot)) txt(tr('← пробный раунд', '← practice round'), x + w - 48, y + 358, 15, C.soft, 'right', FT, 600);
+  if (S.opt.coop) txt(tr('Кооп: наберите вместе ', 'Co-op: score together ') + S.opt.coop, x + 48, y + 300, 16, C.hot, 'left', FT, 700); if (S.opt.vs1) txt(tr('1 против 3: ', '1 vs 3: ') + pname(S.pl.find(p => p.team === 0)) + tr(' против всех', ' against everyone'), x + 48, y + 300, 16, C.hot, 'left', FT, 700);
   S.pl.forEach((p, i) => {
     const px = x + 48 + i * 150, py = y + 420;
     box(px, py - 30, 136, 62, 18, p.ready ? PC[p.slot] : (dk ? '#2B3037' : '#E7E9EC'));
@@ -626,7 +642,7 @@ function endCard(S) {
   const a = Math.min(1, S.pt * 3);
   g.fillStyle = `rgba(21,23,27,${.35 * a})`; g.fillRect(0, 0, W, H);
   const x = 340, y = 150, w = W - 680, h = 420; box(x, y + (1 - ease(a)) * 40, w, h, 28, C.card);
-  let title = tr('Итоги', 'Results'); if (S.opt.teams) title = S.teamWin < 0 ? tr('Ничья', 'Draw') : tr('Победила команда ', 'Team wins: ') + (S.teamWin + 1);
+  let title = tr('Итоги', 'Results'); if (S.opt.teams) title = S.teamWin < 0 ? tr('Ничья', 'Draw') : S.opt.vs1 ? (S.teamWin === 0 ? tr('Одиночка победил!', 'The loner wins!') : tr('Тройка победила!', 'The trio wins!')) : tr('Победила команда ', 'Team wins: ') + (S.teamWin + 1); if (S.opt.coop) title = S.coopOk ? tr('Вместе справились!', 'Done together!') : tr('Не хватило очков', 'Not enough points'); if (S.opt.trial) title = tr('Пробный раунд окончен', 'Practice is over'); if (S.g.boss) title = S.bossDead ? tr('Босс повержен!', 'Boss defeated!') : tr('Босс устоял', 'The boss survived');
   txt(title, x + 40, y + 60, 30, C.ink, 'left', FD);
   const ord = [...S.res].sort((a, b) => a.place - b.place);
   ord.forEach((r, k) => {
@@ -639,6 +655,7 @@ function endCard(S) {
   });
   if (S.n === 1 && S.medal != null) txt([tr('Без медали', 'No medal'), tr('Бронза', 'Bronze'), tr('Серебро', 'Silver'), tr('Золото', 'Gold')][S.medal] + (S.newRec ? tr(' · новый рекорд!', ' · new record!') : ''), x + 40, y + h - 70, 20, S.medal ? C.hot : C.soft, 'left', FD);
   if (S.pt > 2.6) txt(tr('Нажми действие, чтобы продолжить', 'Press action to continue'), x + w / 2, y + h - 30, 15, C.soft, 'center', FT, 500);
+  drawReplay(S, x + w + 20, y + 40);
 }
 // помощники для механик
 function laneItem(name, x, y, s) { (IT[name] || IT.star)(x, y, s); }
@@ -1268,6 +1285,310 @@ ENG.pick = {
   med: [10, 16, 22],
 };
 
+// 1.3: семь новых механик и боссы. Линия, лабиринт с поворотом, физика, слова, счёт, пары, прятки, босс.
+const wcol = S => (WORLDS[S.g.world] || WORLDS.studio).col;
+const soloMouse = p => soloInput && p.slot === 0 && !p.bot;
+// попадание мышью в прямоугольники, которые механика запомнила при рисовании
+function mouseHit(p) { if (!soloMouse(p) || !MOUSE.click || !p.hit) return -1; const h = p.hit.find(r => MOUSE.x >= r.x && MOUSE.x <= r.x + r.w && MOUSE.y >= r.y && MOUSE.y <= r.y + r.h); return h ? h.i : -1; }
+
+// 26. Линия: веди перо по линии (обвести деталь)
+ENG.line = {
+  keys: 'lr', time: 25,
+  init(S) { S.ph = [S.rng() * 6, S.rng() * 6, S.rng() * 6]; },
+  px(S, t) { const c = S.g, a = c.amp || .6, f = c.freq || 1; let v = Math.sin(t * 1.1 * f + S.ph[0]) * .6 + Math.sin(t * 2.3 * f + S.ph[1]) * .3 + Math.sin(t * .5 + S.ph[2]) * .1; if (c.zig) v = Math.asin(Math.max(-1, Math.min(1, v))) / 1.5708; return v * a; },
+  initP(S, p) { p.off = 0; p.x = 0; p.v = 0; p.on = 0; p.trail = []; p.mx0 = MOUSE.x; },
+  upd() {},
+  updP(S, p, dt, k) {
+    const c = S.g; p.off += dt * (c.sp || 1) * (1 + S.t / S.T * .5);
+    if (soloMouse(p) && (MOUSE.down || Math.abs(MOUSE.x - p.mx0) > 2)) { p.mx0 = MOUSE.x; p.x = clamp((MOUSE.x - (p.L.x + p.L.w / 2)) / (p.L.w / 2 - 24), -1, 1); }
+    else { const want = (k.r ? 1 : 0) - (k.l ? 1 : 0); p.v = lerp(p.v, want * 1.7, .25); p.x = clamp(p.x + p.v * dt, -1, 1); }
+    const d = Math.abs(p.x - this.px(S, p.off)); p.on = d < (c.tol || .14); if (p.on) p.sc += dt * 10;
+    p.trail.push([p.x, p.off, p.on]); if (p.trail.length > 90) p.trail.shift();
+  },
+  bot(S, p, sk) { const lead = .12 + (1 - sk) * .25; if (p.bt.e == null || Math.random() < .02) p.bt.e = (Math.random() * 2 - 1) * (1 - sk) * .22; const tx = this.px(S, p.off + lead) + p.bt.e; if (p.x < tx - .04) return { r: 1 }; if (p.x > tx + .04) return { l: 1 }; return {}; },
+  fmt(S, p) { return Math.floor(p.sc); },
+  draw() {},
+  drawP(S, p, L) {
+    const c = S.g, cx = L.x + L.w / 2, hw = L.w / 2 - 24, penY = L.y + L.h - 90, ppu = 160;
+    g.globalAlpha = .1; laneItem(c.item, cx, L.y + L.h / 2 - 30, Math.min(5, L.w / 60)); g.globalAlpha = 1;
+    g.lineWidth = (c.tol || .14) * hw * 2; g.lineCap = 'round'; g.strokeStyle = dk() ? 'rgba(255,255,255,.08)' : 'rgba(21,23,27,.07)'; g.beginPath();
+    for (let y = L.y + 50; y <= L.y + L.h; y += 6) { const t = p.off + (penY - y) / ppu, x = cx + this.px(S, t) * hw; y === L.y + 50 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke();
+    g.lineWidth = 3; g.strokeStyle = wcol(S); g.setLineDash([10, 8]); g.beginPath();
+    for (let y = L.y + 50; y <= L.y + L.h; y += 6) { const t = p.off + (penY - y) / ppu, x = cx + this.px(S, t) * hw; y === L.y + 50 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); g.setLineDash([]);
+    for (let i = 1; i < p.trail.length; i++) { const a = p.trail[i - 1], b = p.trail[i]; const ya = penY + (p.off - a[1]) * ppu, yb = penY + (p.off - b[1]) * ppu; if (yb > L.y + L.h) continue; line(cx + a[0] * hw, ya, cx + b[0] * hw, yb, b[2] ? PC[p.slot] : '#E5484D', 5); }
+    const x = cx + p.x * hw; circ(x, penY, 13, p.on ? PC[p.slot] : '#fff', p.on ? '#fff' : '#E5484D', 3); line(x, penY - 13, x, penY - 40, inkC(), 4);
+  },
+  med: [130, 175, 205],
+};
+
+// 27. Лабиринт с поворотом поля: шарик катится вниз, поле поворачивают ← →
+const MZD = [[0, 1], [-1, 0], [0, -1], [1, 0]];
+function mzSlide(m, x, y, d) { const [dx, dy] = MZD[d]; let hit = false; for (;;) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= m.n || ny >= m.n || m.w[ny * m.n + nx]) break; x = nx; y = ny; if (x === m.ex && y === m.ey) hit = true; } return { x, y, hit }; }
+function mzSolve(m, x, y) { const seen = new Set([x + ',' + y]), q = [[x, y, []]]; while (q.length) { const [cx, cy, path] = q.shift(); for (let d = 0; d < 4; d++) { const r = mzSlide(m, cx, cy, d); if (r.hit) return path.concat(d); const k = r.x + ',' + r.y; if (!seen.has(k)) { seen.add(k); q.push([r.x, r.y, path.concat(d)]); } } } return null; }
+function mzGen(rng, n, dens) {
+  for (let tries = 0; tries < 80; tries++) {
+    const m = { n, w: [] }; for (let i = 0; i < n * n; i++) m.w.push(rng() < dens);
+    m.sx = 0; m.sy = 0; m.w[0] = false; m.ex = n - 1 - Math.floor(rng() * 2); m.ey = n - 1 - Math.floor(rng() * 3); m.w[m.ey * n + m.ex] = false;
+    const st = mzSlide(m, 0, 0, 0); m.sx = st.x; m.sy = st.y; if (st.hit) continue;
+    const sol = mzSolve(m, m.sx, m.sy); if (sol && sol.length >= 3 && sol.length <= 7) { m.sol = sol; return m; }
+  }
+  const m = { n, w: Array(n * n).fill(false), sx: 0, sy: n - 1, ex: n - 1, ey: 0 }; m.sol = mzSolve(m, m.sx, m.sy); return m;
+}
+ENG.maze = {
+  keys: 'lr', time: 45,
+  init(S) { S.mz = []; S.mzr = mkRng(S.seed + 5); },
+  get(S, i) { while (S.mz.length <= i) S.mz.push(mzGen(S.mzr, S.g.n || 7, S.g.dens || .3)); return S.mz[i]; },
+  initP(S, p) { p.r = 0; this.reset(S, p); },
+  reset(S, p) { const m = this.get(S, p.r); p.m = m; p.x = m.sx; p.y = m.sy; p.d = 0; p.ang = 0; p.mt = 0; p.settle = 0; p.dx = p.x; p.dy = p.y; },
+  upd() {},
+  updP(S, p, dt, k) {
+    if (k.lP) { p.d = (p.d + 1) % 4; p.settle = .2; SFX.tick(); } if (k.rP) { p.d = (p.d + 3) % 4; p.settle = .2; SFX.tick(); }
+    const target = -p.d * Math.PI / 2; let da = target - p.ang; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2; p.ang += da * Math.min(1, dt * 14);
+    p.settle -= dt; p.dx = lerp(p.dx, p.x, .45); p.dy = lerp(p.dy, p.y, .45); if (p.settle > 0) return;
+    p.mt -= dt; if (p.mt > 0) return; const m = p.m, [dx, dy] = MZD[p.d], nx = p.x + dx, ny = p.y + dy;
+    if (nx >= 0 && ny >= 0 && nx < m.n && ny < m.n && !m.w[ny * m.n + nx]) { p.x = nx; p.y = ny; p.mt = .06; if (p.x === m.ex && p.y === m.ey) { p.sc++; SFX.ok(); burst(p.L.x + p.L.w / 2, p.L.y + p.L.h / 2, PC[p.slot], 18); p.r++; this.reset(S, p); } }
+  },
+  bot(S, p, sk) {
+    if (p.settle > 0 || p.mt > 0) return {}; const m = p.m, [dx, dy] = MZD[p.d], nx = p.x + dx, ny = p.y + dy; const moving = nx >= 0 && ny >= 0 && nx < m.n && ny < m.n && !m.w[ny * m.n + nx]; if (moving) return {};
+    if (!botEvery(p, .35 + (1 - sk) * .6)) return {};
+    const sol = mzSolve(m, p.x, p.y); let want = sol ? sol[0] : (p.d + 1) % 4; if (Math.random() > sk + .25) want = Math.floor(Math.random() * 4);
+    const diff = (want - p.d + 4) % 4; if (diff === 0) return {}; return diff === 3 ? { r: 1 } : { l: 1 };
+  },
+  draw() {},
+  drawP(S, p, L) {
+    const m = p.m, n = m.n, cs = Math.min(L.w - 40, L.h - 200) / n, cx = L.x + L.w / 2, cy = L.y + L.h / 2 + 10, h = cs * n / 2;
+    txt(tr('Лабиринт ', 'Maze ') + (p.r + 1), cx, L.y + 26, 15, C.soft, 'center', FT, 600);
+    g.save(); g.translate(cx, cy); g.rotate(p.ang); box(-h - 8, -h - 8, h * 2 + 16, h * 2 + 16, 18, wcol(S));
+    box(-h, -h, h * 2, h * 2, 10, dk() ? '#1B1E23' : '#fff');
+    for (let i = 0; i < n * n; i++) if (m.w[i]) box(-h + (i % n) * cs + 1, -h + Math.floor(i / n) * cs + 1, cs - 2, cs - 2, 6, wcol(S));
+    g.save(); g.translate(-h + m.ex * cs + cs / 2, -h + m.ey * cs + cs / 2); g.rotate(-p.ang); laneItem(S.g.goal || 'star', 0, 0, cs / 44); g.restore();
+    circ(-h + p.dx * cs + cs / 2, -h + p.dy * cs + cs / 2, cs * .34, PC[p.slot], '#fff', 2.5);
+    g.restore();
+    txt('↓', cx, cy + h + 40, 22, C.soft, 'center', FD);
+  },
+  med: [3, 5, 7],
+};
+
+// 28. Физика: угол, потом сила, полёт по дуге (катапульта, кольцо, мишень)
+ENG.phys = {
+  keys: 'a', time: 45,
+  initP(S, p) { p.shot = 0; p.res = []; this.next(S, p); },
+  next(S, p) { const L = p.L, c = S.g; p.ph = 'aim'; p.pt = 0; p.ball = null; p.tx = L.x + L.w * (.45 + p.rng() * .4); p.ty = L.y + 130 + p.rng() * (L.h * .5); p.wind = c.wind ? (p.rng() * 2 - 1) * 160 : 0; p.bt.plan = null; },
+  ox: p => p.L.x + 34, oy: p => p.L.y + p.L.h - 46,
+  angOf: (p, t) => .26 + (Math.sin(t * 2.2) * .5 + .5) * 1.05,
+  powOf: (p, t) => .25 + (Math.sin(t * 2.6 - 1.57) * .5 + .5) * .75,
+  sim(S, p, a, pw) { let x = this.ox(p), y = this.oy(p), vx = Math.cos(a) * pw * 1000, vy = -Math.sin(a) * pw * 1000, best = 1e9; for (let i = 0; i < 240; i++) { vx += p.wind / 60; vy += 900 / 60; x += vx / 60; y += vy / 60; best = Math.min(best, Math.hypot(x - p.tx, y - p.ty)); if (y > p.L.y + p.L.h || x > p.L.x + p.L.w + 20) break; } return best; },
+  upd() {},
+  updP(S, p, dt, k) {
+    const c = S.g, r = c.r || 26; p.pt += dt; if (p.shot >= (c.shots || 6)) { p.fin = 1; return; }
+    if (p.ph === 'aim') { p.a = this.angOf(p, p.pt); if (k.aP && p.pt > .2) { p.ph = 'pow'; p.pt = 0; SFX.tick(); } }
+    else if (p.ph === 'pow') { p.pw = this.powOf(p, p.pt); if (k.aP && p.pt > .2) { p.ph = 'fly'; p.ball = { x: this.ox(p), y: this.oy(p), vx: Math.cos(p.a) * p.pw * 1000, vy: -Math.sin(p.a) * p.pw * 1000, best: 1e9, tr: [] }; SFX.pop(); } }
+    else if (p.ph === 'fly') { const b = p.ball; for (let s = 0; s < 2; s++) { b.vx += p.wind * dt / 2; b.vy += 900 * dt / 2; b.x += b.vx * dt / 2; b.y += b.vy * dt / 2; b.best = Math.min(b.best, Math.hypot(b.x - p.tx, b.y - p.ty)); } b.tr.push([b.x, b.y]); if (b.tr.length > 40) b.tr.shift();
+      if (b.best < r * .45 || b.y > p.L.y + p.L.h || b.x > p.L.x + p.L.w + 20 || b.x < p.L.x - 20) { const pts = b.best < r * .45 ? 3 : b.best < r ? 2 : b.best < r * 2 ? 1 : 0; p.sc += pts; p.last = pts; p.res.push(pts); p.shot++; p.ph = 'res'; p.pt = 0; pts ? SFX.ok() : SFX.bad(); floatText(pts ? '+' + pts : tr('мимо', 'miss'), p.tx, p.ty - 40, pts ? PC[p.slot] : '#E5484D'); if (pts === 3) burst(p.tx, p.ty, PC[p.slot], 16); } }
+    else if (p.ph === 'res' && p.pt > .7) this.next(S, p);
+  },
+  bot(S, p, sk) {
+    if (p.ph === 'fly' || p.ph === 'res') return {}; if (!p.bt.plan) { let best = [1, .6], bd = 1e9; for (let a = .26; a <= 1.31; a += .05) for (let w = .25; w <= 1; w += .025) { const d = this.sim(S, p, a, w); if (d < bd) { bd = d; best = [a, w]; } } const e = (1 - sk); p.bt.plan = [best[0] + (Math.random() * 2 - 1) * e * .12, best[1] + (Math.random() * 2 - 1) * e * .07]; }
+    if (p.ph === 'aim') return Math.abs(this.angOf(p, p.pt) - p.bt.plan[0]) < .03 && p.pt > .25 ? { a: 1 } : {};
+    return Math.abs(this.powOf(p, p.pt) - p.bt.plan[1]) < .02 && p.pt > .25 ? { a: 1 } : {};
+  },
+  fmt(S, p) { return p.sc + ' · ' + Math.min(p.shot + 1, S.g.shots || 6) + '/' + (S.g.shots || 6); },
+  draw() {},
+  drawP(S, p, L) {
+    const c = S.g, r = c.r || 26, ox = this.ox(p), oy = this.oy(p);
+    box(L.x, L.y + L.h - 22, L.w, 22, 0, dk() ? '#2B3037' : '#DADDE2');
+    if (p.wind) { txt((p.wind > 0 ? '→ ' : '← ') + tr('ветер ', 'wind ') + Math.abs(Math.round(p.wind / 40)), L.x + L.w / 2, L.y + 30, 14, C.soft, 'center', FT, 600); }
+    if (c.mode === 'hoop') { line(p.tx + r, p.ty, p.tx + r + 14, p.ty - 50, C.soft, 4); box(p.tx + r + 6, p.ty - 80, 14, 60, 4, dk() ? '#3A4048' : '#C9CDD3'); g.lineWidth = 5; g.strokeStyle = '#E5484D'; g.beginPath(); g.ellipse(p.tx, p.ty, r, r * .3, 0, 0, 7); g.stroke(); }
+    else { circ(p.tx, p.ty, r * 2, dk() ? '#2B3037' : '#ECEEF0'); circ(p.tx, p.ty, r, wcol(S)); circ(p.tx, p.ty, r * .45, '#fff'); if (c.tgt) laneItem(c.tgt, p.tx, p.ty, .7); }
+    // катапульта
+    g.save(); g.translate(ox, oy); box(-16, 6, 32, 14, 4, inkC()); const a = p.ph === 'aim' ? this.angOf(p, p.pt) : p.a; g.rotate(-a); box(0, -5, 46, 10, 5, wcol(S)); g.restore();
+    if (p.ph === 'aim' || p.ph === 'pow') { const a2 = p.ph === 'aim' ? this.angOf(p, p.pt) : p.a; g.setLineDash([4, 8]); line(ox, oy, ox + Math.cos(a2) * 110, oy - Math.sin(a2) * 110, C.soft, 2); g.setLineDash([]); laneItem(c.proj || 'ball', ox, oy - 10, .8); }
+    if (p.ph === 'pow') { const v = this.powOf(p, p.pt); box(L.x + 12, L.y + 60, 16, L.h - 130, 8, soft2()); box(L.x + 12, L.y + 60 + (L.h - 130) * (1 - v), 16, (L.h - 130) * v, 8, v > .85 ? '#E5484D' : PC[p.slot]); }
+    if (p.ball) { p.ball.tr.forEach(([x, y], i) => { g.globalAlpha = i / 40 * .5; circ(x, y, 4, PC[p.slot]); }); g.globalAlpha = 1; laneItem(c.proj || 'ball', p.ball.x, p.ball.y, .8); }
+    txt(p.ph === 'aim' ? tr('Действие — угол', 'Action sets angle') : p.ph === 'pow' ? tr('Действие — сила', 'Action sets power') : '', L.x + L.w / 2, L.y + L.h - 60, 14, C.soft, 'center', FT, 600);
+    p.res.forEach((v, i) => circ(L.x + L.w - 20 - i * 16, L.y + 26, 6, v === 3 ? C.hot : v ? PC[p.slot] : C.line));
+  },
+  med: [8, 11, 14],
+};
+
+// 29. Слова: собери слово из букв
+ENG.words = {
+  keys: 'lra', time: 45,
+  initP(S, p) { p.wi = 0; p.lock = 0; this.word(S, p); },
+  word(S, p) { const c = S.g, list = c.words, w = list[Math.floor(p.rng() * list.length)]; p.w = (LANG === 'en' ? w[1] : w[0]).toUpperCase(); p.icon = w[2]; p.got = 0;
+    const ab = LANG === 'en' ? 'ABCDEFGHIKLMNOPRSTU' : 'АБВГДЕИКЛМНОПРСТУ'; const ls = p.w.split(''); for (let i = 0; i < (c.extra || 0); i++) ls.push(ab[Math.floor(p.rng() * ab.length)]);
+    p.ls = shuffle(ls).map(ch => ({ ch, used: false })); p.cur = 0; },
+  upd() {},
+  updP(S, p, dt, k) {
+    p.lock -= dt; if (p.lock > 0) return; const n = p.ls.length; const mh = mouseHit(p); if (mh >= 0) p.cur = mh;
+    if (k.lP) { p.cur = (p.cur + n - 1) % n; SFX.tick(); } if (k.rP) { p.cur = (p.cur + 1) % n; SFX.tick(); }
+    if (k.aP || mh >= 0) { const L2 = p.ls[p.cur]; if (!L2.used && L2.ch === p.w[p.got]) { L2.used = true; p.got++; SFX.tick(); if (p.got >= p.w.length) { p.sc++; SFX.ok(); burst(p.L.x + p.L.w / 2, p.L.y + 120, PC[p.slot], 14); this.word(S, p); } else { const nx = p.ls.findIndex(l => !l.used); if (nx >= 0 && p.ls[p.cur].used) p.cur = nx; } } else { p.lock = .6; SFX.bad(); } }
+  },
+  bot(S, p, sk) {
+    if (p.lock > 0) return {}; if (!botEvery(p, .42 - sk * .26)) return {}; const need = p.w[p.got], n = p.ls.length; let t = -1, bd = 99;
+    p.ls.forEach((l, i) => { if (!l.used && l.ch === need) { const d = Math.min((i - p.cur + n) % n, (p.cur - i + n) % n); if (d < bd) { bd = d; t = i; } } });
+    if (t === p.cur) return Math.random() < .1 * (1 - sk) ? { r: 1 } : { a: 1 }; return (t - p.cur + n) % n <= n / 2 ? { r: 1 } : { l: 1 };
+  },
+  draw() {},
+  drawP(S, p, L) {
+    const c = S.g, cx = L.x + L.w / 2; laneItem(p.icon || c.item || 'star', cx, L.y + 70, 1.4);
+    const bw = Math.min(30, (L.w - 20) / p.w.length); p.w.split('').forEach((ch, i) => { const x = cx + (i - (p.w.length - 1) / 2) * bw; line(x - bw * .38, L.y + 150, x + bw * .38, L.y + 150, C.line, 3); if (i < p.got || !c.hide) txt(ch, x, L.y + 132, Math.min(24, bw * .8), i < p.got ? PC[p.slot] : (dk() ? '#555' : '#C9CDD3'), 'center', FD); });
+    const cols = 4, cs = Math.min(62, (L.w - 20) / cols), x0 = cx - cs * cols / 2, y0 = L.y + 200; p.hit = [];
+    p.ls.forEach((l, i) => { const x = x0 + (i % cols) * cs, y = y0 + Math.floor(i / cols) * cs; p.hit.push({ x: x + 3, y: y + 3, w: cs - 6, h: cs - 6, i }); box(x + 3, y + 3, cs - 6, cs - 6, 14, l.used ? 'transparent' : i === p.cur ? PC[p.slot] : soft2()); if (!l.used) txt(l.ch, x + cs / 2, y + cs / 2 + 1, cs * .42, i === p.cur ? '#fff' : inkC(), 'center', FD); });
+    if (p.lock > 0) txt('✕', cx, L.y + L.h - 40, 30, '#E5484D', 'center', FD);
+  },
+  med: [3, 5, 7],
+};
+
+// 30. Счёт в уме: три ответа на ←, ↑ и →
+ENG.math = {
+  keys: 'lra', time: 30,
+  initP(S, p) { p.lock = 0; p.q = null; this.ask(S, p); },
+  ask(S, p) {
+    const c = S.g, R = () => p.rng(), I = (a, b) => a + Math.floor(R() * (b - a + 1)); let q, a, opts = null; const lv = 1 + Math.floor(p.sc / 4);
+    switch (c.op) {
+      case 'sub': { const x = I(10, 20 + lv * 10), y = I(2, x - 1); q = x + ' − ' + y; a = x - y; break; }
+      case 'mul': { const x = I(2, 5 + lv), y = I(2, 9); q = x + ' × ' + y; a = x * y; break; }
+      case 'change': { const pr = I(11, 99); q = tr('Сдача с 100, цена ', 'Change from 100, price ') + pr; a = 100 - pr; break; }
+      case 'chain': { const s = I(3, 12), x = I(2, 9), y = I(1, s + x - 1); q = s + ' + ' + x + ' − ' + y; a = s + x - y; break; }
+      case 'seq': { const s = I(1, 20), d = I(2, 5 + lv); q = [s, s + d, s + 2 * d].join(', ') + ', ?'; a = s + 3 * d; break; }
+      case 'digits': { const x = I(10, 99 + lv * 100); q = tr('Сумма цифр ', 'Digit sum of ') + x; a = String(x).split('').reduce((u, v) => u + +v, 0); break; }
+      case 'double': { const x = I(2, 25) * 2; if (R() < .5) { q = x + ' × 2'; a = x * 2; } else { q = x + ' ÷ 2'; a = x / 2; } break; }
+      case 'cmp': { const x = I(2, 9), y = I(2, 9), u = I(4, 30), v = I(2, 9); const L1 = x * y, R1 = u + v; q = x + '×' + y + '  ?  ' + u + '+' + v; a = L1 < R1 ? 0 : L1 === R1 ? 1 : 2; opts = ['<', '=', '>']; break; }
+      default: { const x = I(2, 10 + lv * 5), y = I(2, 10 + lv * 5); if (c.op === 'mix' && R() < .5) { q = x + ' × ' + Math.min(y, 9); a = x * Math.min(y, 9); } else { q = x + ' + ' + y; a = x + y; } }
+    }
+    if (!opts) { const set = new Set([a]); while (set.size < 3) { const d = I(1, Math.max(3, Math.round(Math.abs(a) * .2))) * (R() < .5 ? -1 : 1); if (a + d >= 0) set.add(a + d); } opts = shuffle([...set]); a = opts.indexOf(a); }
+    p.q = q; p.opts = opts; p.ans = a; p.qt = 0;
+  },
+  upd() {},
+  updP(S, p, dt, k) {
+    p.lock -= dt; p.qt += dt; if (p.lock > 0) return; const mh = mouseHit(p); const b = mh >= 0 ? mh : k.lP ? 0 : k.aP ? 1 : k.rP ? 2 : -1; if (b < 0) return;
+    p.pick = b; if (b === p.ans) { p.sc++; SFX.ok(); this.ask(S, p); } else { p.lock = .8; SFX.bad(); }
+  },
+  bot(S, p, sk) { if (p.lock > 0 || p.qt < 2.2 - sk * 1.4 + Math.random() * .4) return {}; if (!botEvery(p, .2)) return {}; const b = Math.random() < .62 + sk * .36 ? p.ans : Math.floor(Math.random() * 3); return [{ l: 1 }, { a: 1 }, { r: 1 }][b]; },
+  draw() {},
+  drawP(S, p, L) {
+    const cx = L.x + L.w / 2, q = String(p.q); const fs = Math.min(34, (L.w - 20) / Math.max(4, q.length) * 1.7);
+    box(L.x + 14, L.y + 60, L.w - 28, 140, 20, soft2()); wrapText(q, cx, L.y + 120, L.w - 50, fs, inkC(), fs * 1.15, 'center');
+    p.hit = []; const bw = (L.w - 40) / 3;
+    p.opts.forEach((o, i) => { const x = L.x + 14 + i * (bw + 6), y = L.y + 240; p.hit.push({ x, y, w: bw, h: 90, i }); box(x, y, bw, 90, 18, p.lock > 0 && p.pick === i ? '#E5484D' : PC[p.slot]); txt(o, x + bw / 2, y + 40, Math.min(30, bw * .3), '#fff', 'center', FD); txt(['←', '↑', '→'][i], x + bw / 2, y + 74, 13, 'rgba(255,255,255,.8)', 'center', FT, 600); });
+  },
+  med: [8, 12, 16],
+};
+
+// 31. Память пар
+ENG.pairs = {
+  keys: 'lra', time: 50,
+  initP(S, p) { const c = S.g, n = c.n || 6; const deck = []; c.pool.slice(0, n).forEach(k => deck.push(k, k)); for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(p.rng() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; } p.cards = deck.map(k => ({ k, open: !!c.peek, done: false })); p.cur = 0; p.sel = []; p.wait = c.peek ? 1.6 : 0; p.peek = !!c.peek; p.pairs = 0; p.mem = {}; },
+  upd() {},
+  updP(S, p, dt, k) {
+    if (p.wait > 0) { p.wait -= dt; if (p.wait <= 0) { if (p.peek) { p.peek = false; p.cards.forEach(c2 => c2.open = false); } else if (p.sel.length === 2) { p.sel.forEach(i => p.cards[i].open = false); p.sel = []; } } return; }
+    const n = p.cards.length, mh = mouseHit(p); if (mh >= 0) p.cur = mh;
+    if (k.lP) { p.cur = (p.cur + n - 1) % n; SFX.tick(); } if (k.rP) { p.cur = (p.cur + 1) % n; SFX.tick(); }
+    if (k.aP || mh >= 0) { const cd = p.cards[p.cur]; if (cd.open || cd.done) return; cd.open = true; p.sel.push(p.cur); SFX.pop();
+      p.mem[p.cur] = cd.k;
+      if (p.sel.length === 2) { const [a, b] = p.sel; if (p.cards[a].k === p.cards[b].k) { p.cards[a].done = p.cards[b].done = true; p.sel = []; p.pairs++; SFX.ok(); p.sc = p.pairs; if (p.pairs * 2 >= n) { p.fin = 1; p.sc = p.pairs + Math.max(0, S.T - S.t) / 100; } } else p.wait = .7; } }
+  },
+  bot(S, p, sk) {
+    if (p.wait > 0) return {}; if (!botEvery(p, .3 - sk * .15)) return {}; const n = p.cards.length;
+    if (p.bt.t == null || p.cards[p.bt.t].open || p.cards[p.bt.t].done) {
+      const known = {}; Object.entries(p.mem).forEach(([i, k]) => { i = +i; if (!p.cards[i].done && Math.random() < .5 + sk * .5) (known[k] = known[k] || []).push(i); });
+      let t = -1; if (p.sel.length === 1) { const k0 = p.cards[p.sel[0]].k; const m = (known[k0] || []).find(i => i !== p.sel[0]); if (m != null) t = m; }
+      if (t < 0 && p.sel.length === 0) { const pr = Object.values(known).find(a => a.length >= 2); if (pr) t = pr[0]; }
+      if (t < 0) { const un = p.cards.map((c2, i) => i).filter(i => !p.cards[i].done && !p.cards[i].open && p.mem[i] == null); const any = p.cards.map((c2, i) => i).filter(i => !p.cards[i].done && !p.cards[i].open); t = pick(un.length ? un : any); }
+      p.bt.t = t;
+    }
+    if (p.bt.t === p.cur) { const t = p.bt.t; p.bt.t = null; return { a: 1, _t: t }; } return (p.bt.t - p.cur + n) % n <= n / 2 ? { r: 1 } : { l: 1 };
+  },
+  fmt(S, p) { return p.pairs + '/' + p.cards.length / 2; },
+  draw() {},
+  drawP(S, p, L) {
+    const n = p.cards.length, cols = 4, rows = Math.ceil(n / cols), cs = Math.min(66, (L.w - 20) / cols, (L.h - 100) / rows), x0 = L.x + (L.w - cs * cols) / 2, y0 = L.y + 70; p.hit = [];
+    p.cards.forEach((cd, i) => { const x = x0 + (i % cols) * cs, y = y0 + Math.floor(i / cols) * cs; p.hit.push({ x: x + 3, y: y + 3, w: cs - 6, h: cs - 6, i });
+      if (cd.done) { box(x + 3, y + 3, cs - 6, cs - 6, 12, 'transparent', PC[p.slot], 2); g.globalAlpha = .5; laneItem(cd.k, x + cs / 2, y + cs / 2, cs / 70); g.globalAlpha = 1; return; }
+      box(x + 3, y + 3, cs - 6, cs - 6, 12, cd.open ? '#fff' : wcol(S), i === p.cur ? PC[p.slot] : null, 4);
+      if (cd.open) laneItem(cd.k, x + cs / 2, y + cs / 2, cs / 70); else txt('?', x + cs / 2, y + cs / 2 + 1, cs * .36, 'rgba(255,255,255,.75)', 'center', FD); });
+    if (p.peek) txt(tr('Запоминай!', 'Remember!'), L.x + L.w / 2, L.y + 40, 16, C.hot, 'center', FD);
+  },
+  med: [4, 6, 6.15],
+};
+
+// 32. Прятки: следи, под какой крышкой спрятан предмет
+ENG.hide = {
+  keys: 'lra', time: 70,
+  initP(S, p) { p.r = 0; this.round(S, p); },
+  round(S, p) { const c = S.g, n = c.cups || 3; p.n = n; p.pos = []; for (let i = 0; i < n; i++) p.pos.push(i); p.at = Math.floor(p.rng() * n); p.ph = 'show'; p.pt = 0; p.cur = Math.floor(n / 2);
+    const k = (c.swaps || 4) + p.r; p.sw = []; for (let i = 0; i < k; i++) { const a = Math.floor(p.rng() * n); let b = Math.floor(p.rng() * (n - 1)); if (b >= a) b++; p.sw.push([a, b]); } p.si = 0; p.dur = Math.max(.16, (c.speed || .42) - p.r * .03); p.bt.guess = null; },
+  upd() {},
+  updP(S, p, dt, k) {
+    const c = S.g; if (p.r >= (c.rounds || 6)) { p.fin = 1; return; } p.pt += dt;
+    if (p.ph === 'show' && p.pt > 1.1) { p.ph = 'swap'; p.pt = 0; }
+    else if (p.ph === 'swap' && p.pt > p.dur) { const [a, b] = p.sw[p.si]; const ia = p.pos.indexOf(a), ib = p.pos.indexOf(b); [p.pos[ia], p.pos[ib]] = [p.pos[ib], p.pos[ia]]; p.si++; p.pt = 0; SFX.tick(); if (p.si >= p.sw.length) { p.ph = 'pick'; p.pt = 0; } }
+    else if (p.ph === 'pick') { const mh = mouseHit(p); if (mh >= 0) p.cur = mh; if (k.lP) { p.cur = (p.cur + p.n - 1) % p.n; SFX.tick(); } if (k.rP) { p.cur = (p.cur + 1) % p.n; SFX.tick(); }
+      if (k.aP || mh >= 0 || p.pt > 5) { const ok = p.pos[p.cur] === p.at; if (ok) { p.sc++; SFX.ok(); } else SFX.bad(); p.ok = ok; p.ph = 'reveal'; p.pt = 0; } }
+    else if (p.ph === 'reveal' && p.pt > .9) { p.r++; if (p.r < (c.rounds || 6)) this.round(S, p); }
+  },
+  bot(S, p, sk) {
+    if (p.ph !== 'pick' || p.pt < .4) return {}; if (p.bt.guess == null) { const right = p.pos.indexOf(p.at); p.bt.guess = Math.random() < .5 + sk * .45 - p.r * .03 ? right : Math.floor(Math.random() * p.n); }
+    if (!botEvery(p, .18)) return {}; if (p.cur === p.bt.guess) return { a: 1 }; return p.cur < p.bt.guess ? { r: 1 } : { l: 1 };
+  },
+  fmt(S, p) { return p.sc + '/' + (S.g.rounds || 6); },
+  draw() {},
+  drawP(S, p, L) {
+    const c = S.g, n = p.n, cw = Math.min(80, (L.w - 20) / n), cy = L.y + L.h / 2 + 20; p.hit = [];
+    txt(tr('Раунд ', 'Round ') + Math.min(p.r + 1, c.rounds || 6) + '/' + (c.rounds || 6), L.x + L.w / 2, L.y + 30, 15, C.soft, 'center', FT, 600);
+    // позиция каждой крышки (с анимацией обмена)
+    const slotX = s => L.x + L.w / 2 + (s - (n - 1) / 2) * cw;
+    for (let cup = 0; cup < n; cup++) {
+      let s = p.pos.indexOf(cup), x = slotX(s), y = cy;
+      if (p.ph === 'swap' && p.si < p.sw.length) { const [a, b] = p.sw[p.si]; if (cup === a || cup === b) { const o = cup === a ? b : a, so = p.pos.indexOf(o), k = ease(Math.min(1, p.pt / p.dur)); x = lerp(slotX(s), slotX(so), k); y = cy + Math.sin(k * Math.PI) * (cup === a ? -40 : 40); } }
+      const lift = (p.ph === 'show' && p.pt < 1) || p.ph === 'reveal' ? 46 : 0;
+      if (cup === p.at && lift) laneItem(c.item || 'star', x, cy + 8, cw / 70);
+      const sel = p.ph === 'pick' && p.cur === s; if (p.ph === 'pick' || p.ph === 'reveal') p.hit.push({ x: slotX(s) - cw / 2, y: cy - 60, w: cw, h: 100, i: s });
+      g.save(); g.translate(x, y - lift); g.fillStyle = sel ? PC[p.slot] : wcol(S); g.beginPath(); g.moveTo(-cw * .38, 26); g.lineTo(-cw * .28, -30); g.quadraticCurveTo(0, -40, cw * .28, -30); g.lineTo(cw * .38, 26); g.closePath(); g.fill(); box(-cw * .42, 20, cw * .84, 10, 5, 'rgba(21,23,27,.25)'); g.restore();
+    }
+    if (p.ph === 'reveal') txt(p.ok ? tr('Нашёл!', 'Found!') : tr('Мимо', 'Missed'), L.x + L.w / 2, cy + 110, 20, p.ok ? PC[p.slot] : '#E5484D', 'center', FD);
+    if (p.ph === 'pick') txt(tr('Где он?', 'Where is it?'), L.x + L.w / 2, cy + 110, 18, C.ink2, 'center', FT, 600);
+  },
+  med: [3, 4, 6],
+};
+
+// 33. Босс: общий враг для всех (раз в 5 ходов)
+ENG.boss = {
+  keys: 'lra', time: 45, shared: true,
+  init(S) { const A = S.A; S.boss = { x: A.x + A.w / 2, y: A.y + 190, hp: 22 * S.n + 10, max: 22 * S.n + 10, hit: 0, t: 0 }; S.shots = []; S.bul = []; S.pl.forEach((p, i) => { p.x = A.x + A.w * (.2 + i * .2); p.stun = 0; p.cd = 0; }); },
+  upd(S, dt) {
+    const A = S.A, B = S.boss, c = S.g; B.t += dt; B.x = A.x + A.w / 2 + Math.sin(B.t * .9) * (A.w / 2 - 140) * (1 - .3 * Math.cos(B.t * .37)); B.hit -= dt;
+    const rate = (c.rate || 1) * (1 + (1 - B.hp / B.max) * 1.2) * (S.n / 4 * .6 + .4);
+    if (Math.random() < dt * 2.2 * rate) { const t = pick(S.pl); S.shots.push({ x: B.x, y: B.y + 40, vx: (t.x - B.x) / 1.6 + (Math.random() - .5) * 120, vy: 260 + Math.random() * 120 }); }
+    for (let i = S.shots.length - 1; i >= 0; i--) { const s = S.shots[i]; s.x += s.vx * dt; s.y += s.vy * dt; if (s.y > A.y + A.h) { S.shots.splice(i, 1); continue; } for (const p of S.pl) if (p.stun <= 0 && Math.abs(s.x - p.x) < 26 && Math.abs(s.y - (A.y + A.h - 50)) < 30) { p.stun = 1.1; p.sc = Math.max(0, p.sc - 2); SFX.bad(); S.shots.splice(i, 1); break; } }
+    for (let i = S.bul.length - 1; i >= 0; i--) { const b = S.bul[i]; b.y -= 620 * dt; if (b.y < A.y + 90) { S.bul.splice(i, 1); continue; } if (Math.hypot(b.x - B.x, b.y - B.y) < 70) { S.bul.splice(i, 1); B.hp--; B.hit = .12; S.pl[b.o].sc++; SFX.hit(); if (B.hp <= 0) { S.bossDead = true; S.done = true; burst(B.x, B.y, C.hot, 60, 400); SFX.star(); } } }
+  },
+  updP(S, p, dt, k) {
+    const A = S.A; p.stun -= dt; p.cd -= dt; if (p.stun > 0) return;
+    p.x = clamp(p.x + ((k.r ? 1 : 0) - (k.l ? 1 : 0)) * 380 * dt, A.x + 30, A.x + A.w - 30);
+    if (soloMouse(p) && MOUSE.down) p.x = clamp(lerp(p.x, MOUSE.x, .2), A.x + 30, A.x + A.w - 30);
+    if ((k.aP || (k.a && S.g.auto)) && p.cd <= 0) { S.bul.push({ x: p.x, y: A.y + A.h - 80, o: p.i }); p.cd = .32; SFX.tick(); }
+  },
+  bot(S, p, sk) {
+    if (p.stun > 0) return {}; const A = S.A, B = S.boss; let tx = B.x + (p.i - 1.5) * 30;
+    const danger = S.shots.find(s => Math.abs(s.x + s.vx * .3 - p.x) < 40 && s.y > A.y + A.h - 260); if (danger && Math.random() < sk) tx = p.x + (danger.x < p.x ? 120 : -120);
+    const o = {}; if (p.x < tx - 14) o.r = 1; else if (p.x > tx + 14) o.l = 1; if (Math.abs(p.x - B.x) < 80 && p.cd <= 0 && Math.random() < .3 + sk * .6) o.a = 1; return o;
+  },
+  draw(S) {
+    const A = S.A, B = S.boss, c = S.g;
+    box(A.x + 200, A.y + 66, A.w - 400, 22, 11, soft2()); box(A.x + 200, A.y + 66, (A.w - 400) * Math.max(0, B.hp / B.max), 22, 11, '#E5484D'); txt(tr(c.bn[0], c.bn[1]) + ' · ' + Math.max(0, B.hp), A.x + A.w / 2, A.y + 78, 13, '#fff', 'center', FT, 700);
+    if (B.hp > 0) { g.save(); g.translate(B.x, B.y + (SV.set.calm ? 0 : Math.sin(B.t * 3) * 6)); circ(0, 6, 72, 'rgba(21,23,27,.15)'); circ(0, 0, 68, B.hit > 0 ? '#fff' : (c.bcol || '#15171B')); laneItem(c.face || 'bug', 0, -6, 2.6); circ(-24, 30, 7, '#fff'); circ(24, 30, 7, '#fff'); circ(-24 + Math.sin(B.t) * 2, 31, 3, C.ink); circ(24 + Math.sin(B.t) * 2, 31, 3, C.ink); g.restore(); }
+    for (const s of S.shots) laneItem(c.shot || 'spark', s.x, s.y, .7);
+    for (const b of S.bul) { const p = S.pl[b.o]; circ(b.x, b.y, 7, PC[p.slot], '#fff', 2); }
+    line(A.x + 20, A.y + A.h - 24, A.x + A.w - 20, A.y + A.h - 24, C.line, 4);
+    for (const p of S.pl) { g.globalAlpha = p.stun > 0 ? .45 : 1; drawHero(p.hero, p.x, A.y + A.h - 60, .8, p.stun > 0 ? -1 : 0, S.t + p.i); g.globalAlpha = 1; circ(p.x, A.y + A.h - 18, 6, PC[p.slot]); }
+    if (S.bossDead) txt(tr('Босс повержен!', 'Boss defeated!'), A.x + A.w / 2, A.y + A.h / 2, 44, C.hot, 'center', FD);
+  },
+  fmt(S, p) { return Math.round(p.sc); },
+  med: [8, 14, 20],
+};
+
 // 60 мини-игр версии 1.0. Каждая: механика + мир + свои предметы и правило.
 'use strict';
 const G = (id, eng, world, name, how, o) => GAMES.push(Object.assign({ id, eng, world, name, how }, o || {}));
@@ -1344,6 +1665,118 @@ G('st_safe', 'pick', 'studio', ['Сейф студии', 'Studio safe'], ['Че�
 G('st_books', 'stack', 'studio', ['Стопка книг', 'Book stack'], ['Складывай книги ровно. Чем выше, тем быстрее они едут.', 'Stack books straight. The higher it gets, the faster they slide.'], { detail: 'book', pal: ['#2D6CDF', '#F2700C', '#17A673', '#C2399B', '#FFC93C'], sp: .75 });
 G('st_stones', 'balance', 'studio', ['Камни на доске', 'Stone board'], ['Удержи доску с камнями и кристаллом. Ветер усиливается.', 'Keep the board with stones and a gem level. The wind picks up.'], { load: ['rock', 'gem', 'rock'], wind: .9, tray: '#2E333A', icons: ['rock', 'gem'] });
 // всего 60 (ещё 0 — проверка в тестах)
+
+// 1.3: +74 мини-игры. Новые миры из других проектов и сезонные игры.
+Object.assign(WORLDS, {
+  tech: { n: ['TechVerse', 'TechVerse'], col: '#0E9F9A', bg: '#DCE7E7' },
+  flash: { n: ['FlashLab', 'FlashLab'], col: '#D6336C', bg: '#EEDFE5' },
+  shop: { n: ['TechShop', 'TechShop'], col: '#B07D00', bg: '#EFE8D8' },
+  numer: { n: ['Нумерология', 'Numerology'], col: '#5B4FE0', bg: '#E2E1F0' },
+  season: { n: ['Сезоны', 'Seasons'], col: '#3A86C8', bg: '#DFE8F0' },
+});
+const LINE_HOW = ['← и → ведут перо. Держись на пунктирной линии: каждая секунда на ней даёт очки. Линия ускоряется.', '← and → steer the pen. Stay on the dashed line: every second on it scores. The line speeds up.'];
+const MAZE_HOW = ['Шарик всегда катится вниз. ← и → поворачивают поле. Докати шарик до цели, пока не кончилось время.', 'The ball always rolls down. ← and → rotate the board. Roll the ball to the goal before time runs out.'];
+const PHYS_HOW = ['Первое нажатие ставит угол, второе — силу. Попади в центр: 3 очка, рядом — 1–2. Шесть бросков.', 'First press sets the angle, second sets the power. Hit the centre for 3 points, near for 1–2. Six throws.'];
+const WORD_HOW = ['Собери слово по буквам по порядку. ← и → выбирают букву, действие берёт. Мышью можно кликать.', 'Build the word letter by letter in order. ← and → pick a letter, action takes it. You can click with the mouse.'];
+const MATH_HOW = ['Реши пример в уме. Три ответа: ←, действие и →. Ошибка замораживает на секунду.', 'Solve it in your head. Three answers: ←, action and →. A mistake freezes you for a second.'];
+const PAIR_HOW = ['Открывай карточки по две и находи пары. ← и → двигают рамку, действие открывает.', 'Flip two cards at a time and find pairs. ← and → move the frame, action flips.'];
+const HIDE_HOW = ['Смотри, под какой крышкой спрятан предмет. Крышки перемешаются — выбери нужную. Шесть раундов.', 'Watch which cover hides the item. They shuffle — pick the right one. Six rounds.'];
+const BOSS_HOW = ['Общий босс против всех! ← и → бегать, действие — стрелять. Уворачивайся от его снарядов. Победите босса вместе, а лучший стрелок получит больше.', 'A boss against everyone! ← and → to run, action to shoot. Dodge its shots. Beat the boss together; the best shooter gets more.'];
+
+// ---------- линия ----------
+G('t_trace', 'line', 'tech', ['Обведи чип', 'Trace the chip'], LINE_HOW, { item: 'chip', amp: .6, tol: .15 });
+G('p_glue', 'line', 'phone', ['Клей по контуру', 'Glue the outline'], LINE_HOW, { item: 'phone', amp: .5, tol: .13, sp: 1.1 });
+G('c_cream', 'line', 'cook', ['Крем на торт', 'Cream on the cake'], LINE_HOW, { item: 'pancake', amp: .7, freq: .8, tol: .17 });
+G('s_redact', 'line', 'signal', ['Вычеркни строку', 'Redact the line'], LINE_HOW, { item: 'file', amp: .75, zig: 1, tol: .15 });
+G('f_contour', 'line', 'flash', ['Контур кадра', 'Frame contour'], LINE_HOW, { item: 'cam', amp: .65, freq: 1.3, tol: .14 });
+G('h_route', 'line', 'hub', ['Маршрут сигнала', 'Signal route'], LINE_HOW, { item: 'wave', amp: .8, freq: 1.1, tol: .16, sp: 1.15 });
+G('m_road', 'line', 'city', ['Разметка дороги', 'Road marking'], LINE_HOW, { item: 'car', amp: .55, zig: 1, tol: .13, sp: 1.2 });
+G('n_fate', 'line', 'numer', ['Линия судьбы', 'Line of fate'], LINE_HOW, { item: 'eye', amp: .85, freq: .9, tol: .15 });
+G('sh_tape', 'line', 'shop', ['Скотч на коробку', 'Tape the box'], LINE_HOW, { item: 'box', amp: .45, freq: 1.5, tol: .12, sp: 1.25 });
+
+// ---------- лабиринт с поворотом ----------
+G('t_packet', 'maze', 'tech', ['Пакет в сети', 'Packet in the net'], MAZE_HOW, { goal: 'packet', n: 7, dens: .3 });
+G('p_case', 'maze', 'phone', ['Винт в корпусе', 'Screw in the case'], MAZE_HOW, { goal: 'screw', n: 6, dens: .28 });
+G('c_pan', 'maze', 'cook', ['Яйцо на сковороду', 'Egg to the pan'], MAZE_HOW, { goal: 'egg', n: 7, dens: .32 });
+G('s_vault', 'maze', 'signal', ['Ключ от сейфа', 'Vault key'], MAZE_HOW, { goal: 'key', n: 8, dens: .3 });
+G('h_player', 'maze', 'hub', ['Нота в плеере', 'Note in the player'], MAZE_HOW, { goal: 'note', n: 7, dens: .26 });
+G('m_parking', 'maze', 'city', ['Парковка', 'Parking'], MAZE_HOW, { goal: 'car', n: 8, dens: .34 });
+G('f_dev', 'maze', 'flash', ['Капля проявителя', 'Developer drop'], MAZE_HOW, { goal: 'drop', n: 6, dens: .3 });
+G('sh_vend', 'maze', 'shop', ['Монета в автомате', 'Vending coin'], MAZE_HOW, { goal: 'coin', n: 7, dens: .35 });
+G('n_orbit', 'maze', 'numer', ['Путь планеты', 'Planet path'], MAZE_HOW, { goal: 'planet', n: 8, dens: .27 });
+
+// ---------- физика ----------
+G('c_plate', 'phys', 'cook', ['Блин на тарелку', 'Pancake to the plate'], PHYS_HOW, { proj: 'pancake', tgt: 'cup', r: 28 });
+G('p_toss', 'phys', 'phone', ['Телефон в коробку', 'Phone in the box'], PHYS_HOW, { proj: 'phone', mode: 'hoop', r: 30 });
+G('s_bin', 'phys', 'signal', ['Бумага в корзину', 'Paper in the bin'], PHYS_HOW, { proj: 'file', mode: 'hoop', r: 26, wind: 1 });
+G('h_hoops', 'phys', 'hub', ['Баскетбол Hub', 'Hub basketball'], PHYS_HOW, { proj: 'ball', mode: 'hoop', r: 26 });
+G('m_paper', 'phys', 'city', ['Газета на крыльцо', 'Paper to the porch'], PHYS_HOW, { proj: 'mail', tgt: 'box', r: 26, wind: 1 });
+G('t_probe', 'phys', 'tech', ['Запуск зонда', 'Probe launch'], PHYS_HOW, { proj: 'ufo', tgt: 'planet', r: 24, wind: 1 });
+G('f_softbox', 'phys', 'flash', ['Мяч в софтбокс', 'Ball in the softbox'], PHYS_HOW, { proj: 'ball', tgt: 'cam', r: 24 });
+G('sh_shelf', 'phys', 'shop', ['Посылка на полку', 'Parcel to the shelf'], PHYS_HOW, { proj: 'box', tgt: 'tag', r: 28 });
+G('st_mug', 'phys', 'studio', ['Кружка в мойку', 'Mug in the sink'], PHYS_HOW, { proj: 'cup', mode: 'hoop', r: 28, wind: 1 });
+
+// ---------- слова ----------
+G('p_wparts', 'words', 'phone', ['Собери деталь', 'Spell the part'], WORD_HOW, { words: [['ВИНТ', 'SCREW', 'screw'], ['ЧИП', 'CHIP', 'chip'], ['ЭКРАН', 'SCREEN', 'phone'], ['КАМЕРА', 'CAMERA', 'cam'], ['ДИНАМИК', 'SPEAKER', 'speaker'], ['ЗАРЯД', 'CHARGE', 'battery'], ['КАБЕЛЬ', 'CABLE', 'cable']], extra: 1 });
+G('c_wrecipe', 'words', 'cook', ['Рецепт по буквам', 'Recipe letters'], WORD_HOW, { words: [['СЫР', 'CHEESE', 'cheese'], ['ЯЙЦО', 'EGG', 'egg'], ['БЛИН', 'PANCAKE', 'pancake'], ['РЫБА', 'FISH', 'fish'], ['ТОМАТ', 'TOMATO', 'tomato'], ['МОРКОВЬ', 'CARROT', 'carrot'], ['ПЕРЕЦ', 'PEPPER', 'pepper']], extra: 2 });
+G('s_wpass', 'words', 'signal', ['Пароль из букв', 'Letter password'], WORD_HOW, { words: [['КЛЮЧ', 'KEY', 'key'], ['ФАЙЛ', 'FILE', 'file'], ['ЗАМОК', 'LOCK', 'lock'], ['ПАПКА', 'FOLDER', 'folder'], ['ПИСЬМО', 'LETTER', 'mail'], ['ВИРУС', 'VIRUS', 'virus']], hide: 1, extra: 1 });
+G('h_wgame', 'words', 'hub', ['Название игры', 'Game title'], WORD_HOW, { words: [['ИГРА', 'GAME', 'ball'], ['ЗВЕЗДА', 'STAR', 'star'], ['ПРИЗ', 'PRIZE', 'gem'], ['НОТА', 'NOTE', 'note'], ['СЕРДЦЕ', 'HEART', 'heart'], ['МОНЕТА', 'COIN', 'coin']], extra: 1 });
+G('m_wsign', 'words', 'city', ['Вывеска', 'Shop sign'], WORD_HOW, { words: [['ПОЧТА', 'MAIL', 'mail'], ['ТАКСИ', 'TAXI', 'car'], ['ПАРК', 'PARK', 'leaf'], ['РЫНОК', 'MARKET', 'tag'], ['КАФЕ', 'CAFE', 'cup']], hide: 1, extra: 2 });
+G('t_wterms', 'words', 'tech', ['Термины', 'Tech terms'], WORD_HOW, { words: [['БАЙТ', 'BYTE', 'chip'], ['СЕТЬ', 'NET', 'packet'], ['РОБОТ', 'ROBOT', 'gear'], ['ВОЛНА', 'WAVE', 'wave'], ['ОШИБКА', 'BUG', 'bug']], extra: 2 });
+G('f_wphoto', 'words', 'flash', ['Подпись к фото', 'Photo caption'], WORD_HOW, { words: [['КАДР', 'FRAME', 'photo'], ['СВЕТ', 'LIGHT', 'spark'], ['ФОКУС', 'FOCUS', 'eye'], ['ВСПЫШКА', 'FLASH', 'cam'], ['ПЕЧАТЬ', 'PRINT', 'print']], hide: 1 });
+G('sh_wprice', 'words', 'shop', ['Ценник', 'Price tag'], WORD_HOW, { words: [['ЧЕК', 'CHECK', 'file'], ['СКИДКА', 'SALE', 'tag'], ['КАССА', 'CASH', 'coin'], ['ТОВАР', 'GOODS', 'box'], ['КОРЗИНА', 'BASKET', 'box']], extra: 1 });
+G('n_wnum', 'words', 'numer', ['Число словами', 'Number words'], WORD_HOW, { words: [['ОДИН', 'ONE', 'star'], ['ДВА', 'TWO', 'star'], ['ТРИ', 'THREE', 'star'], ['СЕМЬ', 'SEVEN', 'gem'], ['ДЕВЯТЬ', 'NINE', 'planet'], ['ПЯТЬ', 'FIVE', 'heart']], extra: 2 });
+
+// ---------- счёт в уме ----------
+G('n_digits', 'math', 'numer', ['Сумма цифр', 'Digit sum'], MATH_HOW, { op: 'digits', item: 'gem' });
+G('sh_change', 'math', 'shop', ['Сдача', 'Change'], MATH_HOW, { op: 'change', item: 'coin' });
+G('c_portions', 'math', 'cook', ['Порции', 'Portions'], MATH_HOW, { op: 'mul', item: 'pot' });
+G('p_volts', 'math', 'phone', ['Вольты', 'Volts'], MATH_HOW, { op: 'add', item: 'battery' });
+G('t_compare', 'math', 'tech', ['Больше или меньше', 'Bigger or smaller'], ['Что больше: левый пример или правый? ← — меньше, действие — равно, → — больше.', 'Which is bigger, left or right? ← less, action equal, → greater.'], { op: 'cmp', item: 'chip' });
+G('h_score', 'math', 'hub', ['Подсчёт очков', 'Score count'], MATH_HOW, { op: 'mix', item: 'star' });
+G('m_bus', 'math', 'city', ['Пассажиры', 'Passengers'], ['В автобусе были люди, кто-то вошёл, кто-то вышел. Сколько теперь? ←, действие или →.', 'People were on the bus, some got on, some got off. How many now? ←, action or →.'], { op: 'chain', item: 'car' });
+G('s_seq', 'math', 'signal', ['Следующее число', 'Next number'], ['Шифр — это ряд чисел. Найди следующее. ←, действие или →.', 'The cipher is a number series. Find the next one. ←, action or →.'], { op: 'seq', item: 'lock' });
+G('f_iso', 'math', 'flash', ['Выдержка', 'Exposure'], MATH_HOW, { op: 'double', item: 'cam' });
+
+// ---------- пары ----------
+G('p_pairs', 'pairs', 'phone', ['Пары деталей', 'Part pairs'], PAIR_HOW, { pool: ['screw', 'chip', 'battery', 'cam', 'speaker', 'phone'] });
+G('c_pairs', 'pairs', 'cook', ['Пары продуктов', 'Food pairs'], PAIR_HOW, { pool: ['tomato', 'egg', 'pancake', 'cheese', 'carrot', 'fish', 'pepper', 'onion'], n: 8 });
+G('s_pairs', 'pairs', 'signal', ['Улики парами', 'Clue pairs'], PAIR_HOW, { pool: ['folder', 'file', 'key', 'lock', 'eye', 'mail'], peek: 1 });
+G('h_pairs', 'pairs', 'hub', ['Значки Hub', 'Hub badges'], PAIR_HOW, { pool: ['note', 'star', 'heart', 'ball', 'coin', 'gem'] });
+G('m_pairs', 'pairs', 'city', ['Пары на рынке', 'Market pairs'], PAIR_HOW, { pool: ['car', 'box', 'leaf', 'tag', 'mail', 'cup', 'shoe', 'snow'], n: 8, peek: 1 });
+G('t_pairs', 'pairs', 'tech', ['Пары схем', 'Circuit pairs'], PAIR_HOW, { pool: ['chip', 'cable', 'packet', 'bug', 'wave', 'gear'] });
+G('f_pairs', 'pairs', 'flash', ['Пары снимков', 'Photo pairs'], PAIR_HOW, { pool: ['cam', 'photo', 'print', 'eye', 'spark', 'drop'], peek: 1 });
+G('sh_pairs', 'pairs', 'shop', ['Пары товаров', 'Goods pairs'], PAIR_HOW, { pool: ['tag', 'coin', 'box', 'phone', 'cup', 'gem', 'battery', 'speaker'], n: 8 });
+G('n_pairs', 'pairs', 'numer', ['Знаки судьбы', 'Signs of fate'], PAIR_HOW, { pool: ['star', 'planet', 'gem', 'heart', 'leaf', 'snow'] });
+
+// ---------- прятки ----------
+G('s_hide', 'hide', 'signal', ['Где флешка?', 'Where is the drive?'], HIDE_HOW, { item: 'key', cups: 3, swaps: 4 });
+G('c_hide', 'hide', 'cook', ['Под какой кастрюлей?', 'Under which pot?'], HIDE_HOW, { item: 'egg', cups: 3, swaps: 5, speed: .38 });
+G('p_hide', 'hide', 'phone', ['Наперстки с винтом', 'Screw shell game'], HIDE_HOW, { item: 'screw', cups: 4, swaps: 4 });
+G('h_hide', 'hide', 'hub', ['Где звезда?', 'Where is the star?'], HIDE_HOW, { item: 'star', cups: 3, swaps: 6, speed: .34 });
+G('m_hide', 'hide', 'city', ['Посылка в фургоне', 'Parcel in the van'], HIDE_HOW, { item: 'box', cups: 4, swaps: 5, speed: .4 });
+G('t_hide', 'hide', 'tech', ['Где жук?', 'Where is the bug?'], HIDE_HOW, { item: 'bug', cups: 5, swaps: 4, speed: .45 });
+G('f_hide', 'hide', 'flash', ['Где плёнка?', 'Where is the film?'], HIDE_HOW, { item: 'photo', cups: 4, swaps: 6, speed: .36 });
+G('sh_hide', 'hide', 'shop', ['Где скидка?', 'Where is the deal?'], HIDE_HOW, { item: 'tag', cups: 3, swaps: 7, speed: .32 });
+G('n_hide', 'hide', 'numer', ['Счастливый камень', 'Lucky stone'], HIDE_HOW, { item: 'gem', cups: 5, swaps: 5, speed: .4 });
+
+// ---------- боссы (раз в 5 ходов) ----------
+G('b_glitch', 'boss', 'tech', ['Босс: Глюк', 'Boss: Glitch'], BOSS_HOW, { boss: 1, bn: ['Глюк', 'Glitch'], face: 'bug', shot: 'spark', bcol: '#0E9F9A' });
+G('b_chef', 'boss', 'cook', ['Босс: Робошеф', 'Boss: Robochef'], BOSS_HOW, { boss: 1, bn: ['Робошеф', 'Robochef'], face: 'pot', shot: 'egg', bcol: '#E5484D' });
+G('b_virus', 'boss', 'signal', ['Босс: Вирус', 'Boss: Virus'], BOSS_HOW, { boss: 1, bn: ['Вирус', 'Virus'], face: 'virus', shot: 'spam', bcol: '#17A673', rate: 1.15 });
+G('b_vacuum', 'boss', 'city', ['Босс: Пылесос', 'Boss: Vacuum'], BOSS_HOW, { boss: 1, bn: ['Пылесос', 'Vacuum'], face: 'gear', shot: 'dust', bcol: '#8A4FE0' });
+G('b_shadow', 'boss', 'studio', ['Босс: Тень', 'Boss: Shadow'], BOSS_HOW, { boss: 1, bn: ['Тень', 'Shadow'], face: 'eye', shot: 'bomb', bcol: '#15171B', rate: 1.25 });
+
+// ---------- сезонные: Новый год, Хэллоуин, лето ----------
+G('ny_snowball', 'phys', 'season', ['Снежки', 'Snowballs'], PHYS_HOW, { proj: 'snow', tgt: 'gem', r: 26, wind: 1, season: 'ny' });
+G('ny_gifts', 'catch', 'season', ['Подарки под ёлкой', 'Gifts under the tree'], ['Лови подарки в мешок. Бомбы-хлопушки не лови.', 'Catch gifts in the sack. Avoid the poppers.'], { good: ['box', 'gem', 'star'], bad: ['bomb'], catcher: 'box', season: 'ny' });
+G('hw_ghosts', 'whack', 'season', ['Призраки', 'Ghosts'], ['Глаза светятся в темноте. Бей их клавишей своего окна. Сердечко не трогай.', 'Eyes glow in the dark. Hit them with that window’s key. Leave the heart alone.'], { good: ['eye'], bad: ['heart'], season: 'hw' });
+G('hw_candy', 'hide', 'season', ['Где конфета?', 'Where is the candy?'], HIDE_HOW, { item: 'gem', cups: 4, swaps: 5, season: 'hw' });
+G('sum_ice', 'balance', 'season', ['Мороженое не тает', 'Ice cream run'], ['Неси три стаканчика. ← и → выравнивают поднос. Сильный наклон — всё падает.', 'Carry three cups. ← and → level the tray. Tilt too far and it all falls.'], { load: ['cup', 'cup', 'cup'], icons: ['cup'], season: 'sum' });
+G('sum_beach', 'phys', 'season', ['Пляжный мяч', 'Beach ball'], PHYS_HOW, { proj: 'ball', mode: 'hoop', r: 30, wind: 1, season: 'sum' });
+
+// сейчас сезон этой игры?
+function inSeason(gm) { if (!gm.season) return true; const m = new Date().getMonth(); return gm.season === 'ny' ? (m === 11 || m === 0) : gm.season === 'hw' ? (m === 9 || m === 10) : (m >= 5 && m <= 7); }
 
 // 1.1: профили, ники, значки, рамки, титулы, достижения, уровни, доступность
 'use strict';
@@ -1614,6 +2047,7 @@ function partyUpdate(dt) {
     case 'wait': if (P.t > (P.wt || 1.3)) { const f = P.after; P.after = null; f ? f() : nextTurn(); } break;
     case 'bonus': if (P.t > 2.6 && (A || P.pl.every(q => q.bot) || P.t > 7)) { P.bi++; if (P.bi >= P.bonus.length) go('end'); else P.t = 0; } break;
     case 'end': if (P.t > 2 && (A || P.t > 12)) { MOUSE.click = false; go('stats'); } break;
+    case 'vote': voteUpdate(P, dt); break;
     case 'stats': if (P.t > .6 && (A || P.t > 14)) { MOUSE.click = false; const st = P.story; APP.goMenu(); if (st != null) storyAfter(P); } break;
   }
   for (const q of P.pl) { const n = P.nodes[q.node]; const same = P.pl.filter(o => o.node === q.node), idx = same.indexOf(q); const tx = n.x + (same.length > 1 ? (idx - (same.length - 1) / 2) * 22 : 0), ty = n.y - (same.length > 1 ? idx % 2 * 8 : 0); q.ox = lerp(q.ox || tx, tx, .3); q.oy = lerp(q.oy || ty, ty, .3); }
@@ -1696,21 +2130,25 @@ const EVENTS = [
 function doEvent(p) { const e = pick(EVENTS); e[0](p); say(e[1]); SFX.pop(); }
 function nextTurn() {
   const P = PT; P.cur++; MOUSE.click = false;
-  if (P.cur >= P.pl.length) { P.cur = -1; startPartyMini(); return; }
+  if (P.cur >= P.pl.length) { P.cur = -1; beginPartyMini(); return; }
   go('turn');
 }
 function pickGame(n) {
-  const pool = GAMES.filter(g => !PT.used.has(g.id) && !SV.off[g.id] && (n > 2 || !g.noDuel)); if (!pool.length) PT.used.clear();
-  const gm = pick(pool.length ? pool : GAMES); PT.used.add(gm.id); return gm;
+  const ok = g => !g.boss && inSeason(g) && !SV.off[g.id] && (n > 2 || !g.noDuel); let pool = GAMES.filter(g => ok(g) && !PT.used.has(g.id)); if (!pool.length) { PT.used.clear(); pool = GAMES.filter(ok); }
+  const fav = pool.filter(g => SV.fav && SV.fav[g.id]); const gm = fav.length && Math.random() < .3 ? pick(fav) : pick(pool.length ? pool : GAMES.filter(g => !g.boss)); PT.used.add(gm.id); return gm;
 }
-function startPartyMini() {
-  const P = PT, blue = P.pl.filter(p => p.land === 'blue').length; const teams = P.teams || (P.pl.length === 4 && blue === 2);
-  const gm = pickGame(P.pl.length); APP.scene = 'mini';
-  startMini(gm, P.pl.map(p => ({ slot: p.slot, hero: p.hero, bot: p.bot, nick: p.nick, team: P.teams ? p.team : p.land === 'blue' ? 0 : 1 })), { teams, onEnd: res => {
+function startPartyMini(gm, plan) {
+  const P = PT; plan = plan || {}; const blue = P.pl.filter(p => p.land === 'blue').length;
+  const teams = !plan.coop && !plan.boss && (P.teams || !!plan.vs1 || (P.pl.length === 4 && blue === 2));
+  gm = gm || pickGame(P.pl.length); APP.scene = 'mini';
+  startMini(gm, P.pl.map(p => ({ slot: p.slot, hero: p.hero, bot: p.bot, nick: p.nick, team: P.teams ? p.team : plan.vs1 ? (p === plan.solo ? 0 : 1) : p.land === 'blue' ? 0 : 1 })), { teams, vs1: !!plan.vs1 && !P.teams, coop: plan.coop, onEnd: (res, S) => {
     APP.scene = 'party';
-    res.forEach(r => { const p = P.pl[r.i]; let v = teams ? (r.place === 1 ? 10 : 0) : [0, 10, 5, 2, 0][r.place] || 0; if (p.bell) { v *= 2; p.bell = 0; } p.coins += v; p.earned += v; if (r.place === 1) p.wins++; if (v) floatText('+' + v, p.ox, p.oy - 40, PC[p.slot]); });
+    const give = (p, v) => { if (p.bell && v > 0) { v *= 2; p.bell = 0; } p.coins = Math.max(0, p.coins + v); if (v > 0) p.earned += v; if (v) floatText((v > 0 ? '+' : '−') + Math.abs(v), p.ox, p.oy - 40, v > 0 ? PC[p.slot] : '#E5484D'); };
+    if (plan.boss) { const top = Math.max(...S.pl.map(q => q.sc)); S.pl.forEach(q => { const p = P.pl[q.i]; if (S.bossDead) { give(p, 5 + (q.sc === top && top > 0 ? 5 : 0)); if (q.sc === top) p.wins++; } else give(p, -3); }); say(S.bossDead ? ['Босс повержен! Всем +5, лучшему стрелку ещё +5.', 'Boss defeated! +5 for all, +5 more for the top shooter.'] : ['Босс устоял и забрал по 3 монеты.', 'The boss held on and took 3 coins from each.']); if (S.bossDead && S.pl.some(q => !q.bot)) cnt('bosses'); }
+    else if (plan.coop) { res.forEach(r => give(P.pl[r.i], S.coopOk ? 6 : 0)); say(S.coopOk ? ['Кооп удался: всем по 6 монет!', 'Co-op success: 6 coins each!'] : ['Кооп не удался. В другой раз!', 'Co-op failed. Next time!']); if (S.coopOk && S.pl.some(q => !q.bot)) cnt('coopWins'); }
+    else res.forEach(r => { const p = P.pl[r.i]; const v = plan.vs1 && !P.teams ? (r.place === 1 ? (p === plan.solo ? 15 : 5) : 0) : teams ? (r.place === 1 ? 10 : 0) : [0, 10, 5, 2, 0][r.place] || 0; give(p, v); if (r.place === 1) p.wins++; });
     P.turn++; if (P.turn > P.max) { startBonus(); return; }
-    if (finale() && !P.fin) { P.fin = 1; say(HOST.finale[0]); } else if ((P.turn - 1) % 5 === 0) boardShift(); else quip('round');
+    if (finale() && !P.fin) { P.fin = 1; say(HOST.finale[0]); } else if ((P.turn - 1) % 5 === 0) boardShift(); else if (!plan.boss && !plan.coop) quip('round');
     P.cur = 0; go('turn'); savePartyNow();
   } });
 }
@@ -1789,6 +2227,7 @@ function partyPanels() {
   const P = PT, p = curP(), cx = W / 2;
   if (P.msg && P.msg.t < 4.5) { const a = Math.min(1, P.msg.t * 4, (4.5 - P.msg.t) * 3); g.globalAlpha = a; const bg = SV.set.big; box(cx - 330, 66, 660, bg ? 74 : 56, 28, C.ink); drawHero(10, cx - 296, bg ? 100 : 92, .5, 1, P.t); wrapText(P.msg.s, cx - 262, bg ? 90 : 94, 570, 16, '#fff', 20); g.globalAlpha = 1; }
   if (P.st === 'intro') { panel(cx - 300, 240, 600, 200); txt(tr(P.def.n[0], P.def.n[1]), cx, 300, 40, C.ink, 'center', FD); txt(P.max + tr(' ходов · звезда стоит ', ' turns · a star costs ') + P.cost + tr(' монет', ' coins') + (P.teams ? tr(' · 2 на 2', ' · 2 vs 2') : ''), cx, 352, 18, C.ink2, 'center', FT, 500); txt(tr('Нажми действие, чтобы начать', 'Press action to start'), cx, 396, 15, C.soft, 'center', FT, 500); }
+  if (P.st === 'vote') drawVote(P);
   if (!p && !['bonus', 'end', 'stats'].includes(P.st)) return;
   const name = p ? pname(p) : '', sp = p ? toScr(p.ox, p.oy) : { x: 0, y: 0 };
   if (P.st === 'turn') { if (P.spoke !== P.turn * 10 + P.cur) { P.spoke = P.turn * 10 + P.cur; speak(tr('Ходит ', '') + name + tr('', '’s turn')); } const a = ease(Math.min(1, P.t * 3)); box(cx - 200, 300 - (1 - a) * 30, 400, 90, 26, PC[p.slot]); txt(tr('Ходит ', '') + name + tr('', '’s turn'), cx, 345 - (1 - a) * 30, 28, '#fff', 'center', FD); }
@@ -1992,6 +2431,91 @@ function storyAfter(P) {
   showStory(note);
 }
 
+// 1.3: голосование, боссы, 1 против 3, кооп, повтор момента, медали в вечеринке, любимые, мини-игра дня
+// ---------- какую мини-игру играть после раунда ----------
+function beginPartyMini() {
+  const P = PT, n = P.pl.length, blue = P.pl.filter(p => p.land === 'blue').length;
+  if (P.turn % 5 === 0 && n > 1) { const gm = pick(GAMES.filter(g => g.boss)); say(['Внимание! На доску вышел босс!', 'Look out! A boss is here!']); SFX.bad(); startPartyMini(gm, { boss: 1 }); return; }
+  let plan = {};
+  if (!P.teams && n === 4 && (blue === 1 || blue === 3) && Math.random() < .5) { const solo = P.pl.find(p => (p.land === 'blue') === (blue === 1)); plan = { vs1: 1, solo }; }
+  else if (n > 1 && P.turn % 7 === 3) plan = { coop: 1 };
+  const cands = []; const fit = g => !(plan.coop && (ENG[g.eng].shared || ENG[g.eng].low || g.low));
+  for (let i = 0; i < 12 && cands.length < 3; i++) { const g = pickGame(n); if (fit(g) && !cands.includes(g)) cands.push(g); }
+  if (!cands.length) cands.push(pickGame(n));
+  if (plan.coop) { const g0 = cands[0], med = g0.med || ENG[g0.eng].med || [1, 2, 3]; plan.coop = Math.max(1, Math.round(med[0] * n * .85)); }
+  const humans = P.pl.filter(p => !p.bot);
+  if (SV.set.vote !== false && humans.length && cands.length > 1) { P.vote = { cands, plan, sel: {}, lock: {}, t: 0 }; P.pl.forEach(p => { P.vote.sel[p.i] = 1 % cands.length; }); go('vote'); return; }
+  startPartyMini(cands[0], plan);
+}
+function voteUpdate(P, dt) {
+  const V = P.vote; V.t += dt; const n = V.cands.length;
+  P.pl.forEach(p => {
+    if (V.lock[p.i]) return;
+    if (p.bot) { if (V.t > .8 + p.i * .35) { V.sel[p.i] = Math.floor(Math.random() * n); V.lock[p.i] = 1; } return; }
+    const k = IN[p.slot]; if (k.lP) { V.sel[p.i] = (V.sel[p.i] + n - 1) % n; SFX.tick(); } if (k.rP) { V.sel[p.i] = (V.sel[p.i] + 1) % n; SFX.tick(); } if (k.aP && V.t > .4) { V.lock[p.i] = 1; SFX.ok(); }
+    if (MOUSE.click && p.slot === 0 && V.hit) { const h = V.hit.find(r => MOUSE.x >= r.x && MOUSE.x <= r.x + r.w && MOUSE.y >= r.y && MOUSE.y <= r.y + r.h); if (h) { V.sel[p.i] = h.i; V.lock[p.i] = 1; SFX.ok(); } }
+  });
+  if (P.pl.every(p => V.lock[p.i]) || V.t > 8) {
+    if (V.done == null) { const votes = V.cands.map((c, i) => P.pl.filter(p => V.sel[p.i] === i).length); const mx = Math.max(...votes); V.done = pick(votes.map((v, i) => i).filter(i => votes[i] === mx)); V.dt = 0; SFX.star(); }
+    V.dt += dt; if (V.dt > 1.1) { const gm = V.cands[V.done]; const plan = V.plan; P.vote = null; go('mini'); startPartyMini(gm, plan); }
+  }
+}
+function drawVote(P) {
+  const V = P.vote; if (!V) return; const cx = W / 2, n = V.cands.length, cw = 250, x0 = cx - (n * cw + (n - 1) * 16) / 2; V.hit = [];
+  g.fillStyle = 'rgba(21,23,27,.35)'; g.fillRect(0, 0, W, H); box(cx - 440, 150, 880, 420, 28, '#fff');
+  txt(tr('Голосуем за мини-игру', 'Vote for the mini-game'), cx, 200, 26, C.ink, 'center', FD);
+  const sub = V.plan.coop ? tr('Кооп: все вместе против цели', 'Co-op: everyone against the goal') : V.plan.vs1 ? pname(V.plan.solo) + tr(' один против всех', ' alone against everyone') : tr('← → выбрать, действие — голос', '← → choose, action to vote');
+  txt(sub, cx, 236, 15, V.plan.coop || V.plan.vs1 ? C.hot : C.soft, 'center', FT, 600);
+  V.cands.forEach((gm, i) => { const x = x0 + i * (cw + 16), y = 270, win = V.done === i, wd = WORLDS[gm.world]; V.hit.push({ x, y, w: cw, h: 250, i });
+    box(x, y, cw, 250, 22, win ? '#FFF1E6' : '#F2F3F5', win ? C.hot : null, 4); g.save(); rr(x, y, cw, 250, 22); g.clip(); g.fillStyle = wd.col; g.fillRect(x, y, cw, 8); g.restore();
+    const its = gm.icons || gm.good || gm.pool || gm.load || [gm.item || gm.goal || gm.proj || gm.detail || gm.big || gm.face || gm.scene || gm.base || gm.catcher || 'star'].filter(k => IT[k]); its.slice(0, 2).forEach((k, j) => laneItem(k, x + cw / 2 + (j - (Math.min(2, its.length) - 1) / 2) * 60, y + 80, 1.3));
+    wrapText(tr(gm.name[0], gm.name[1]), x + cw / 2, y + 150, cw - 30, 18, C.ink, 22, 'center'); txt(tr(wd.n[0], wd.n[1]), x + cw / 2, y + 196, 12, C.soft, 'center', FT, 600);
+    P.pl.forEach((p, k) => { if (V.sel[p.i] !== i) return; const px = x + 30 + k * 34, py = y + 226; circ(px, py, 13, V.lock[p.i] ? PC[p.slot] : '#fff', PC[p.slot], 3); if (V.lock[p.i]) txt('✓', px, py + 1, 13, '#fff', 'center', FD); }); });
+  txt(Math.max(0, Math.ceil(8 - V.t)) + tr(' с', ' s'), cx + 400, 200, 16, C.soft, 'right', FD);
+}
+
+// ---------- повтор лучшего момента ----------
+const REC_W = 300, REC_H = 169;
+function recTick(S, dt) {
+  if (SV.set.replay === false || S.opt.trial) return; S.recT += dt; if (S.recT < .1) return; S.recT = 0;
+  const c = document.createElement('canvas'); c.width = REC_W; c.height = REC_H; c.getContext('2d').drawImage(cv, 0, 0, REC_W, REC_H);
+  S.rec.push(c); if (S.rec.length > 30) S.rec.shift();
+  // прирост лучшего игрока за последние 1,5 секунды
+  S.hist.push(S.pl.map(p => p.sc)); if (S.hist.length > 15) S.hist.shift();
+  const old = S.hist[0], gain = Math.max(...S.pl.map((p, i) => Math.abs(p.sc - old[i]) / (Math.abs(old[i]) + 3)));
+  if (gain > S.recGain && S.rec.length >= 15) { S.recGain = gain; S.recBest = S.rec.slice(); S.recLate = 8; }
+  if (S.recLate > 0) { S.recLate--; if (S.recBest) S.recBest.push(c); if (S.recBest.length > 36) S.recBest.shift(); }
+}
+function drawReplay(S, x, y) {
+  if (SV.set.replay === false || S.opt.trial) return; const fr = S.recBest || S.rec; if (fr.length < 10) return;
+  const i = Math.floor(S.pt * 6) % fr.length; box(x - 6, y - 34, REC_W + 12, REC_H + 46, 18, C.card);
+  txt(tr('Лучший момент', 'Best moment'), x + 4, y - 16, 14, C.ink, 'left', FD); txt(tr('повтор ×0,6', 'replay ×0.6'), x + REC_W - 4, y - 16, 12, C.soft, 'right', FT, 600);
+  g.save(); rr(x, y, REC_W, REC_H, 12); g.clip(); g.drawImage(fr[i], x, y, REC_W, REC_H); g.restore(); circ(x + 14, y + 14, 5, '#E5484D');
+}
+
+// ---------- медали и в вечеринке, не только в аркаде ----------
+const MED_N = () => [tr('Без медали', 'No medal'), tr('Бронза', 'Bronze'), tr('Серебро', 'Silver'), tr('Золото', 'Gold')];
+function partyMedals(S) {
+  if (S.opt.trial) return; const med = S.g.med || S.e.med || [1, 2, 3], low = S.e.low || S.g.low;
+  S.pl.forEach(p => { if (p.bot) return; let m = 0; med.forEach((v, i) => { if (low ? p.sc <= v && p.sc > 0 : p.sc >= v) m = i + 1; }); const was = SV.med[S.g.id] || 0;
+    if (m > was) { SV.med[S.g.id] = m; SV.coins += (m - was) * 2; toast(tr('Медаль: ', 'Medal: ') + MED_N()[m], tr(S.g.name[0], S.g.name[1]) + ' · ' + pname(p)); } });
+  save();
+}
+
+// ---------- мини-игра дня ----------
+function dayKey() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function dayGame() { const k = dayKey(); let h = 0; for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const pool = GAMES.filter(g => !g.boss && inSeason(g)); return pool[h % pool.length]; }
+function playDay() {
+  const gm = dayGame(); hidePlay(); APP.scene = 'mini'; SV.slotProf[0] = SV.cur;
+  startMini(gm, [{ slot: 0, hero: curProf().hero, bot: 0, nick: curProf().nick }], { arcade: 1, onFinish: S => {
+    const p = S.pl[0], med = gm.med || S.e.med || [1, 2, 3]; let m = 0; med.forEach((v, i) => { if (p.sc >= v) m = i + 1; }); S.medal = m;
+    const old = SV.rec[gm.id]; if (old == null || p.sc > old) { SV.rec[gm.id] = p.sc; S.newRec = old != null; }
+    const was = SV.med[gm.id] || 0; if (m > was) SV.med[gm.id] = m;
+    if (SV.dayDone !== dayKey()) { SV.dayDone = dayKey(); SV.coins += 10; cnt('dayGames'); toast(tr('Мини-игра дня', 'Game of the day'), tr('+10 монет. Завтра будет новая.', '+10 coins. A new one tomorrow.')); }
+    save();
+  }, onEnd: () => APP.goMenu() });
+}
+
 // Меню, аркада, свободная игра, герои, настройки и главный цикл
 'use strict';
 const APP = { scene: 'menu', screen: 'main', paused: false };
@@ -2076,18 +2600,19 @@ function showSetup() {
 let GRID_F = 'all';
 function showGrid(mode) {
   APP.screen = mode; const arc = mode === 'arcade';
-  const worlds = ['all', ...Object.keys(WORLDS)];
+  const worlds = ['all', 'fav', ...Object.keys(WORLDS)]; SV.fav = SV.fav || {};
   screen(`<div class="top"><button class="back" data-back>← ${tr('Меню', 'Menu')}</button><h2>${arc ? tr('Мини-аркада', 'Mini arcade') : tr('Свободная игра', 'Free play')}</h2><span class="sp"></span>
   ${arc ? `<span class="pill">${tr('Вход', 'Entry')} <b>${ARCADE_COST}</b> · ${tr('у тебя', 'you have')} <b>${SV.coins}</b></span>` : `<span class="lbl">${tr('Игроков', 'Players')}</span><div class="tabs" id="fn">${[1, 2, 3, 4].map(n => `<button class="tab" data-n="${n}" aria-pressed="${SETUP.n === n}">${n}</button>`).join('')}</div>`}</div>
-  <div class="tabs" style="margin-bottom:14px">${worlds.map(w => `<button class="tab" data-w="${w}" aria-pressed="${GRID_F === w}">${w === 'all' ? tr('Все', 'All') : tr(WORLDS[w].n[0], WORLDS[w].n[1])}</button>`).join('')}
-  ${arc ? '' : `<span class="lbl" style="margin-left:auto;align-self:center">${tr('Правый клик или X — убрать из вечеринки', 'Right click or X — exclude from party')}</span>`}</div>
+  <div class="tabs" style="margin-bottom:14px">${worlds.map(w => `<button class="tab" data-w="${w}" aria-pressed="${GRID_F === w}">${w === 'all' ? tr('Все', 'All') + ' ' + GAMES.filter(g => !g.boss).length : w === 'fav' ? '♥ ' + tr('Любимые', 'Favourites') : tr(WORLDS[w].n[0], WORLDS[w].n[1])}</button>`).join('')}
+  ${arc ? '' : `<span class="lbl" style="margin-left:auto;align-self:center">${tr('X — убрать из вечеринки · F — в любимые', 'X — exclude from party · F — favourite')}</span>`}</div>
   <div class="grid" id="gr"></div>`, r => {
     const fill = () => { const gr = r.querySelector('#gr'); gr.innerHTML = '';
-      GAMES.filter(gm => GRID_F === 'all' || gm.world === GRID_F).forEach(gm => {
+      GAMES.filter(gm => !gm.boss && (GRID_F === 'all' || (GRID_F === 'fav' ? SV.fav[gm.id] : gm.world === GRID_F))).forEach(gm => {
         const b = document.createElement('button'); b.className = 'cab' + (SV.off[gm.id] ? ' off' : ''); const m = SV.med[gm.id] || 0, rec = SV.rec[gm.id];
-        b.innerHTML = `<i class="w" style="background:${WORLDS[gm.world].col}"></i><b>${esc(tr(gm.name[0], gm.name[1]))}</b>${m ? `<em style="color:${MED[m]}">●</em>` : ''}<span>${arc ? (rec != null ? tr('Рекорд ', 'Best ') + Math.round(rec) : tr('Ещё не играл', 'Not played yet')) : tr(WORLDS[gm.world].n[0], WORLDS[gm.world].n[1]) + (SV.off[gm.id] ? tr(' · выключена', ' · off') : '')}</span>`;
-        b.onclick = () => { if (arc) playArcade(gm); else playFree(gm); };
-        b.onkeydown = e => { if (!arc && (e.key === 'x' || e.key === 'Delete')) { e.preventDefault(); b.oncontextmenu(e); } };
+        b.innerHTML = `<i class="w" style="background:${WORLDS[gm.world].col}"></i><b>${esc(tr(gm.name[0], gm.name[1]))}</b>${m ? `<em style="color:${MED[m]}">●</em>` : ''}<span class="fav${SV.fav[gm.id] ? ' on' : ''}" title="${tr('В любимые', 'Favourite')}">♥</span><span>${arc ? (rec != null ? tr('Рекорд ', 'Best ') + Math.round(rec) : tr('Ещё не играл', 'Not played yet')) : tr(WORLDS[gm.world].n[0], WORLDS[gm.world].n[1]) + (SV.off[gm.id] ? tr(' · выключена', ' · off') : '')}</span>`;
+        b.onclick = e => { if (e.target.classList.contains('fav')) { SV.fav[gm.id] ? delete SV.fav[gm.id] : SV.fav[gm.id] = 1; save(); SFX.tick(); fill(); return; } if (arc) playArcade(gm); else playFree(gm); };
+        b.onkeydown = e => { if (e.key === 'f' || e.key === 'а') { e.preventDefault(); SV.fav[gm.id] ? delete SV.fav[gm.id] : SV.fav[gm.id] = 1; save(); SFX.tick(); fill(); r.querySelector(`[data-id="${gm.id}"]`)?.focus(); return; } if (!arc && (e.key === 'x' || e.key === 'Delete')) { e.preventDefault(); b.oncontextmenu(e); } };
+        b.dataset.id = gm.id;
         b.oncontextmenu = e => { e.preventDefault(); if (arc) return; SV.off[gm.id] = !SV.off[gm.id]; if (!SV.off[gm.id]) delete SV.off[gm.id]; save(); fill(); };
         gr.append(b); }); };
     fill();
@@ -2193,17 +2718,19 @@ function showMain() {
   APP.screen = 'main';
   const got = Object.keys(SV.ach).length, ps = partySaveInfo();
   screen(`<div class="wall">party</div><div class="logo"><i></i>miron1126</div>${statPills()}
-  <h1>Miron1126<br>Party</h1>${ps ? '' : `<p class="lead">${tr('Вечеринка на 1–4 игроков за одной клавиатурой: доска, кубик, звёзды и ' + GAMES.length + ' мини-игр.', 'A party for 1–4 players on one keyboard: a board, dice, stars and ' + GAMES.length + ' mini-games.')}</p>`}
+  <button class="day" id="m-day">${(() => { const d = dayGame(); return `<i style="background:${WORLDS[d.world].col}"></i><span>${tr('Мини-игра дня', 'Game of the day')}${SV.dayDone === dayKey() ? ' ✓' : ' · +10'}</span><b>${esc(tr(d.name[0], d.name[1]))}</b>`; })()}</button>
+  <h1>Miron1126<br>Party</h1>${ps ? '' : `<p class="lead">${tr('Вечеринка на 1–4 игроков за одной клавиатурой: доска, кубик, звёзды и ' + GAMES.filter(g => !g.boss).length + ' мини-игр.', 'A party for 1–4 players on one keyboard: a board, dice, stars and ' + GAMES.filter(g => !g.boss).length + ' mini-games.')}</p>`}
   <div class="menu">
     ${ps ? `<button class="big main" id="m-cont" autofocus>${tr('Продолжить', 'Continue')} <small>${tr(BOARDS[ps.bi].n[0], BOARDS[ps.bi].n[1])} · ${tr('ход ', 'turn ')}${ps.turn}/${ps.max}</small></button>` : ''}
     <button class="big${ps ? '' : ' main'}" id="m-party" ${ps ? '' : 'autofocus'}>${tr('Вечеринка', 'Party')} <small>${tr('доска и мини-игры', 'board + mini-games')}</small></button>
     <button class="big" id="m-arc">${tr('Мини-аркада', 'Mini arcade')} <small>${tr('рекорды и медали', 'records & medals')}</small></button>
-    <button class="big" id="m-free">${tr('Свободная игра', 'Free play')} <small>${GAMES.length} ${tr('мини-игр', 'games')}</small></button>
+    <button class="big" id="m-free">${tr('Свободная игра', 'Free play')} <small>${GAMES.filter(g => !g.boss).length} ${tr('мини-игр', 'games')}</small></button>
     <div class="row4"><button class="big" id="m-story">${tr('Сюжет', 'Story')}</button><button class="big" id="m-prof">${tr('Профиль', 'Profile')}</button><button class="big" id="m-ach">${tr('Награды', 'Awards')} <small>${got}/${ACHS.length}</small></button><button class="big" id="m-hero">${tr('Герои', 'Heroes')}</button><button class="big" id="m-set">${tr('Настройки', 'Settings')}</button></div>
   </div>`, r => {
     r.querySelector('#m-party').onclick = () => { SFX.ok(); showSetup(); };
     const mc = r.querySelector('#m-cont'); if (mc) mc.onclick = () => { SFX.go(); continueParty(); };
     r.querySelector('#m-story').onclick = () => { SFX.ok(); showStory(); };
+    r.querySelector('#m-day').onclick = () => { SFX.go(); playDay(); };
     r.querySelector('#m-arc').onclick = () => { SFX.ok(); showGrid('arcade'); };
     r.querySelector('#m-free').onclick = () => { SFX.ok(); showGrid('free'); };
     r.querySelector('#m-prof').onclick = r.querySelector('#m-me').onclick = () => { SFX.ok(); showProfile(); };
@@ -2316,6 +2843,8 @@ function showSettings(tab) {
     <label>${tr('Крупный текст', 'Large text')}<input type="checkbox" data-s="big" ${s.big ? 'checked' : ''}></label>
     <label>${tr('Для дальтоников: фигуры и знаки', 'Colour-blind: shapes & signs')}<input type="checkbox" data-s="cb" ${s.cb ? 'checked' : ''}></label>
     <label>${tr('Ведущий читает вслух', 'Host reads aloud')}<input type="checkbox" data-s="voice" ${s.voice ? 'checked' : ''}></label>
+    <label>${tr('Голосование за мини-игру', 'Vote for the mini-game')}<input type="checkbox" data-s="vote" ${s.vote !== false ? 'checked' : ''}></label>
+    <label>${tr('Повтор лучшего момента', 'Best moment replay')}<input type="checkbox" data-s="replay" ${s.replay !== false ? 'checked' : ''}></label>
     <label>${tr('Камера следит за игроком', 'Camera follows the player')}<input type="checkbox" data-s="cam" ${s.cam !== false ? 'checked' : ''}></label>
     <label>${tr('Меньше движения', 'Reduce motion')}<input type="checkbox" data-s="calm" ${s.calm ? 'checked' : ''}></label>
     <label>${tr('Сбросить весь прогресс', 'Reset all progress')}<button class="who" id="rst">${tr('Сбросить', 'Reset')}</button></label>

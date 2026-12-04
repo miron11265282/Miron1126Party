@@ -21,17 +21,19 @@ function showMain() {
   APP.screen = 'main';
   const got = Object.keys(SV.ach).length, ps = partySaveInfo();
   screen(`<div class="wall">party</div><div class="logo"><i></i>miron1126</div>${statPills()}
-  <h1>Miron1126<br>Party</h1>${ps ? '' : `<p class="lead">${tr('Вечеринка на 1–4 игроков за одной клавиатурой: доска, кубик, звёзды и ' + GAMES.length + ' мини-игр.', 'A party for 1–4 players on one keyboard: a board, dice, stars and ' + GAMES.length + ' mini-games.')}</p>`}
+  <button class="day" id="m-day">${(() => { const d = dayGame(); return `<i style="background:${WORLDS[d.world].col}"></i><span>${tr('Мини-игра дня', 'Game of the day')}${SV.dayDone === dayKey() ? ' ✓' : ' · +10'}</span><b>${esc(tr(d.name[0], d.name[1]))}</b>`; })()}</button>
+  <h1>Miron1126<br>Party</h1>${ps ? '' : `<p class="lead">${tr('Вечеринка на 1–4 игроков за одной клавиатурой: доска, кубик, звёзды и ' + GAMES.filter(g => !g.boss).length + ' мини-игр.', 'A party for 1–4 players on one keyboard: a board, dice, stars and ' + GAMES.filter(g => !g.boss).length + ' mini-games.')}</p>`}
   <div class="menu">
     ${ps ? `<button class="big main" id="m-cont" autofocus>${tr('Продолжить', 'Continue')} <small>${tr(BOARDS[ps.bi].n[0], BOARDS[ps.bi].n[1])} · ${tr('ход ', 'turn ')}${ps.turn}/${ps.max}</small></button>` : ''}
     <button class="big${ps ? '' : ' main'}" id="m-party" ${ps ? '' : 'autofocus'}>${tr('Вечеринка', 'Party')} <small>${tr('доска и мини-игры', 'board + mini-games')}</small></button>
     <button class="big" id="m-arc">${tr('Мини-аркада', 'Mini arcade')} <small>${tr('рекорды и медали', 'records & medals')}</small></button>
-    <button class="big" id="m-free">${tr('Свободная игра', 'Free play')} <small>${GAMES.length} ${tr('мини-игр', 'games')}</small></button>
+    <button class="big" id="m-free">${tr('Свободная игра', 'Free play')} <small>${GAMES.filter(g => !g.boss).length} ${tr('мини-игр', 'games')}</small></button>
     <div class="row4"><button class="big" id="m-story">${tr('Сюжет', 'Story')}</button><button class="big" id="m-prof">${tr('Профиль', 'Profile')}</button><button class="big" id="m-ach">${tr('Награды', 'Awards')} <small>${got}/${ACHS.length}</small></button><button class="big" id="m-hero">${tr('Герои', 'Heroes')}</button><button class="big" id="m-set">${tr('Настройки', 'Settings')}</button></div>
   </div>`, r => {
     r.querySelector('#m-party').onclick = () => { SFX.ok(); showSetup(); };
     const mc = r.querySelector('#m-cont'); if (mc) mc.onclick = () => { SFX.go(); continueParty(); };
     r.querySelector('#m-story').onclick = () => { SFX.ok(); showStory(); };
+    r.querySelector('#m-day').onclick = () => { SFX.go(); playDay(); };
     r.querySelector('#m-arc').onclick = () => { SFX.ok(); showGrid('arcade'); };
     r.querySelector('#m-free').onclick = () => { SFX.ok(); showGrid('free'); };
     r.querySelector('#m-prof').onclick = r.querySelector('#m-me').onclick = () => { SFX.ok(); showProfile(); };
@@ -144,6 +146,8 @@ function showSettings(tab) {
     <label>${tr('Крупный текст', 'Large text')}<input type="checkbox" data-s="big" ${s.big ? 'checked' : ''}></label>
     <label>${tr('Для дальтоников: фигуры и знаки', 'Colour-blind: shapes & signs')}<input type="checkbox" data-s="cb" ${s.cb ? 'checked' : ''}></label>
     <label>${tr('Ведущий читает вслух', 'Host reads aloud')}<input type="checkbox" data-s="voice" ${s.voice ? 'checked' : ''}></label>
+    <label>${tr('Голосование за мини-игру', 'Vote for the mini-game')}<input type="checkbox" data-s="vote" ${s.vote !== false ? 'checked' : ''}></label>
+    <label>${tr('Повтор лучшего момента', 'Best moment replay')}<input type="checkbox" data-s="replay" ${s.replay !== false ? 'checked' : ''}></label>
     <label>${tr('Камера следит за игроком', 'Camera follows the player')}<input type="checkbox" data-s="cam" ${s.cam !== false ? 'checked' : ''}></label>
     <label>${tr('Меньше движения', 'Reduce motion')}<input type="checkbox" data-s="calm" ${s.calm ? 'checked' : ''}></label>
     <label>${tr('Сбросить весь прогресс', 'Reset all progress')}<button class="who" id="rst">${tr('Сбросить', 'Reset')}</button></label>
