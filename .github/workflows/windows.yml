@@ -5,7 +5,7 @@ on:
     paths: ['desktop/package.json', '.github/workflows/windows.yml']
   workflow_dispatch:
     inputs:
-      tag: { description: 'Release tag', default: 'v1.1.0' }
+      tag: { description: 'Release tag', default: 'v1.2.0' }
 permissions:
   contents: write
 jobs:
@@ -28,9 +28,9 @@ jobs:
         run: cd docs/play && 7z a ../../Miron1126Party-Web.zip .
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.tag || 'v1.1.0' }}
+          tag_name: ${{ inputs.tag || 'v1.2.0' }}
           target_commitish: main
-          name: Miron1126Party ${{ inputs.tag || 'v1.1.0' }}
+          name: Miron1126Party ${{ inputs.tag || 'v1.2.0' }}
           body_path: RELEASE_NOTES.md
           make_latest: true
           files: |

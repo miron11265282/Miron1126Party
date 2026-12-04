@@ -9,6 +9,10 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   await pg.waitForTimeout(300); await shot('menu');
   await pg.evaluate(() => showProfile()); await shot('profile');
   await pg.evaluate(() => showAch()); await shot('awards');
+  await pg.evaluate(() => { document.getElementById('ui').innerHTML = ''; SV.set.cam = true; startParty({ board: 8, turns: 10, pl: [0, 1, 2, 3].map(i => ({ slot: i, hero: [0, 1, 4, 6][i], bot: 2, nick: ['Мирон', 'Аня', 'Олег', 'Петрович'][i] })) }); for (let f = 0; f < 60 * 60 * 3 && !(PT.st === 'move' && PT.turn > 1); f++) { if (APP.scene === 'mini' && MG) miniUpdate(1 / 60); else partyUpdate(1 / 60); } for (let f = 0; f < 50; f++) { partyUpdate(1 / 60); partyDraw(); } APP.scene = 'party'; MG = null; partyDraw(); APP.scene = 'none'; });
+  await shot('board12');
+  await pg.evaluate(() => { APP.scene = 'party'; for (let f = 0; f < 60 * 60 * 40 && !(PT.st === 'stats' && PT.t > 1); f++) { if (APP.scene === 'mini' && MG) miniUpdate(1 / 60); else if (PT) partyUpdate(1 / 60); if (PT && PT.st === 'end' && !PT.ord) partyDraw(); } partyDraw(); APP.scene = 'none'; });
+  await shot('stats');
   await pg.evaluate(() => { document.getElementById('ui').innerHTML = ''; startParty({ board: 1, turns: 20, pl: [0, 1, 2, 3].map(i => ({ slot: i, hero: [0, 1, 4, 6][i], bot: 2 })) }); for (let f = 0; f < 60 * 30; f++) { partyUpdate(1 / 60); if (PT.st === 'roll' && PT.cur === 1) break; } for (let f = 0; f < 20; f++) partyUpdate(1 / 60); });
   await shot('board');
   for (const id of ['c_burger', 'p_unscrew', 's_trace', 'c_chop', 'p_magnet', 'm_courier']) {

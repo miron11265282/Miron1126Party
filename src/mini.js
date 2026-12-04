@@ -87,6 +87,7 @@ function miniDraw() {
   txt(tr(S.g.name[0], S.g.name[1]), 28, 42, 26, SV.set.dark ? '#fff' : C.ink, 'left', FD);
   g.font = `800 26px ${FD}`; const tw = g.measureText(tr(S.g.name[0], S.g.name[1])).width;
   g.font = `600 13px ${FT}`; box(44 + tw, 28, g.measureText(tr(w.n[0], w.n[1])).width + 24, 28, 14, w.col); txt(tr(w.n[0], w.n[1]), 44 + tw + 12, 42, 13, '#fff', 'left', FT, 600);
+  if (S.tag) { g.font = `600 13px ${FT}`; txt(S.tag, 44 + tw + g.measureText(tr(w.n[0], w.n[1])).width + 40, 42, 13, SV.set.dark ? '#9AA1AB' : C.soft, 'left', FT, 600); }
   if (S.phase === 'play' || S.phase === 'end') {
     const left = Math.max(0, S.T - S.t), tw2 = 160;
     box(W - 20 - tw2, 26, tw2, 32, 16, SV.set.dark ? '#2B3037' : C.card);

@@ -5,7 +5,7 @@ const $ui = () => document.getElementById('ui');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const MED = ['', '#B87333', '#9AA1AB', '#F2B705'];
 const ARCADE_COST = 2;
-let SETUP = { n: 1, slots: [{ hero: 0, bot: 0 }, { hero: 1, bot: 2 }, { hero: 2, bot: 2 }, { hero: 3, bot: 2 }], board: 0, turns: 20 };
+let SETUP = { n: 1, slots: [{ hero: 0, bot: 0 }, { hero: 1, bot: 2 }, { hero: 2, bot: 2 }, { hero: 3, bot: 2 }], board: 0, turns: 20, cost: 20, mode: 'party' };
 
 function heroCanvas(id, size, mood) { const c = document.createElement('canvas'); c.width = c.height = size * 2; const old = g; g = c.getContext('2d'); g.scale(size / 55, size / 55); drawHero(id, 55, 64, 1.2, mood || 0, 0); g = old; return c; }
 function screen(html, after) {
@@ -20,8 +20,11 @@ function showSetup() {
   const own = SV.heroes;
   screen(`<div class="top"><button class="back" data-back>← ${tr('Меню', 'Menu')}</button><h2>${tr('Вечеринка', 'Party')}</h2><span class="sp"></span><span class="lbl">${tr('Людей за клавиатурой', 'Humans')}</span><div class="tabs" id="hn">${[1, 2, 3, 4].map(n => `<button class="tab" data-n="${n}" aria-pressed="${SETUP.n === n}">${n}</button>`).join('')}</div></div>
   <div class="slots" id="slots"></div>
-  <p class="lbl" style="margin:20px 0 8px">${tr('Доска', 'Board')}</p><div class="boards" id="bds">${BOARDS.map((b, i) => `<button class="bd" data-b="${i}" aria-pressed="${SETUP.board === i}" style="border-color:${WORLDS[b.world].col}">${tr(b.n[0], b.n[1])}</button>`).join('')}</div>
-  <div style="display:flex;align-items:center;gap:14px;margin-top:22px"><span class="lbl">${tr('Ходов', 'Turns')}</span><div class="tabs" id="tn">${[10, 20, 30].map(n => `<button class="tab" data-t="${n}" aria-pressed="${SETUP.turns === n}">${n}</button>`).join('')}</div><span class="sp"></span><button class="go" id="go">${tr('Начать вечеринку', 'Start the party')}</button></div>`, r => {
+  <p class="lbl" style="margin:16px 0 8px">${tr('Доска', 'Board')}</p><div class="boards" id="bds">${BOARDS.map((b, i) => `<button class="bd" data-b="${i}" aria-pressed="${SETUP.board === i}" style="border-color:${b.col || WORLDS[b.world].col}">${tr(b.n[0], b.n[1])}</button>`).join('')}</div>
+  <div class="opts"><span class="lbl">${tr('Режим', 'Mode')}</span><div class="tabs" id="md">${[['party', tr('Обычная', 'Classic')], ['teams', tr('2 на 2', '2 vs 2')], ['minis', tr('Только мини-игры', 'Mini-games only')]].map(m => `<button class="tab" data-m="${m[0]}" aria-pressed="${SETUP.mode === m[0]}">${m[1]}</button>`).join('')}</div>
+  <span class="lbl">${tr('Ходов', 'Turns')}</span><div class="tabs" id="tn">${[5, 10, 20, 30].map(n => `<button class="tab" data-t="${n}" aria-pressed="${SETUP.turns === n}" title="${n === 5 ? tr('Быстрая вечеринка', 'Quick party') : ''}">${n}${n === 5 ? ' ⚡' : ''}</button>`).join('')}</div>
+  <span class="lbl">${tr('Звезда', 'Star')}</span><div class="tabs" id="sc">${[10, 20, 30].map(n => `<button class="tab" data-c="${n}" aria-pressed="${SETUP.cost === n}">${n}</button>`).join('')}</div></div>
+  <div class="opts" style="margin-top:14px"><span class="soft" id="mdh"></span><span class="sp"></span><button class="go" id="go">${tr('Начать', 'Start')}</button></div>`, r => {
     const draw = () => {
       const box = r.querySelector('#slots'); box.innerHTML = '';
       SETUP.slots.forEach((s, i) => {
@@ -64,7 +67,14 @@ function showSetup() {
     r.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { SETUP.n = +b.dataset.n; r.querySelectorAll('[data-n]').forEach(x => x.setAttribute('aria-pressed', x === b)); SFX.tick(); draw(); });
     r.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { SETUP.board = +b.dataset.b; r.querySelectorAll('[data-b]').forEach(x => x.setAttribute('aria-pressed', x === b)); SFX.tick(); });
     r.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { SETUP.turns = +b.dataset.t; r.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x === b)); SFX.tick(); });
-    r.querySelector('#go').onclick = () => { SFX.go(); hidePlay(); startParty({ board: SETUP.board, turns: SETUP.turns, pl: SETUP.slots.map((s, i) => ({ slot: i, hero: s.hero, bot: i < SETUP.n ? 0 : s.bot, nick: slotNick(i, i >= SETUP.n) })) }); };
+    const hint = () => { r.querySelector('#mdh').textContent = { party: tr('Доска, звёзды и мини-игра после каждого раунда.', 'Board, stars and a mini-game after every round.'), teams: tr('P1 и P2 против P3 и P4 всю партию. Побеждает команда с большим числом звёзд.', 'P1 & P2 against P3 & P4 all game. The team with more stars wins.'), minis: tr('Без доски: 10 мини-игр подряд, очки 4 / 2 / 1.', 'No board: 10 mini-games in a row, 4 / 2 / 1 points.') }[SETUP.mode]; r.querySelectorAll('#tn button, #sc button, #bds button').forEach(b => b.disabled = SETUP.mode === 'minis'); };
+    hint();
+    r.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { SETUP.mode = b.dataset.m; r.querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', x === b)); SFX.tick(); hint(); });
+    r.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { SETUP.cost = +b.dataset.c; r.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-pressed', x === b)); SFX.tick(); });
+    r.querySelector('#go').onclick = () => { SFX.go(); const pl = SETUP.slots.map((s, i) => ({ slot: i, hero: s.hero, bot: i < SETUP.n ? 0 : s.bot, nick: slotNick(i, i >= SETUP.n) }));
+      if (SETUP.mode === 'minis') { startMarathon(pl, 10); return; }
+      if (SETUP.turns === 5) cnt('quick'); if (SETUP.mode === 'teams') cnt('teamParty');
+      hidePlay(); startParty({ board: SETUP.board, turns: SETUP.turns, cost: SETUP.cost, teams: SETUP.mode === 'teams', pl }); };
   });
 }
 
