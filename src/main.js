@@ -53,7 +53,16 @@ function showSetup() {
         const cyc = dir => { let h = s.hero; for (let k = 0; k < 12; k++) { h = (h + dir + 12) % 12; if (own.includes(h) && !SETUP.slots.some((o, j) => j !== i && o.hero === h)) break; } s.hero = h; SFX.tick(); draw(); };
         pv.onclick = () => cyc(-1); nx.onclick = () => cyc(1);
         row.append(pv, heroCanvas(s.hero, 60), nx); d.append(row);
-        const nm = document.createElement('b'); nm.textContent = HEROES[s.hero].n[LANG === 'en' ? 1 : 0]; d.append(nm);
+        if (human) {
+          const nr = document.createElement('div'); nr.className = 'row';
+          const inp = document.createElement('input'); inp.className = 'nick'; inp.maxLength = 14; inp.name = 'nick' + i; inp.autocomplete = 'off'; inp.spellcheck = false;
+          inp.placeholder = HEROES[s.hero].n[LANG === 'en' ? 1 : 0] + '…'; inp.value = SV.nicks[i] || ''; inp.setAttribute('aria-label', tr('Ник игрока ', 'Player nickname ') + (i + 1));
+          inp.oninput = () => { SV.nicks[i] = cleanNick(inp.value); save(); };
+          inp.onkeydown = e => e.stopPropagation();
+          const rb = document.createElement('button'); rb.className = 'sq'; rb.textContent = '?'; rb.title = tr('Случайный ник', 'Random nickname'); rb.setAttribute('aria-label', rb.title);
+          rb.onclick = () => { let n; do n = pick(NICKS); while (SV.nicks.includes(n)); SV.nicks[i] = inp.value = n; save(); SFX.tick(); };
+          nr.append(inp, rb); d.append(nr);
+        } else { const nm = document.createElement('b'); nm.textContent = HEROES[s.hero].n[LANG === 'en' ? 1 : 0]; d.append(nm); }
         if (!human) { const b = document.createElement('button'); b.className = 'who'; b.textContent = tr('Сложность: ', 'Level: ') + ['', tr('лёгкий', 'easy'), tr('средний', 'normal'), tr('сильный', 'hard')][s.bot]; b.onclick = () => { s.bot = s.bot % 3 + 1; SFX.tick(); draw(); }; d.append(b); }
         box.append(d);
       });
@@ -62,7 +71,7 @@ function showSetup() {
     r.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { SETUP.n = +b.dataset.n; r.querySelectorAll('[data-n]').forEach(x => x.setAttribute('aria-pressed', x === b)); SFX.tick(); draw(); });
     r.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { SETUP.board = +b.dataset.b; r.querySelectorAll('[data-b]').forEach(x => x.setAttribute('aria-pressed', x === b)); SFX.tick(); });
     r.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { SETUP.turns = +b.dataset.t; r.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x === b)); SFX.tick(); });
-    r.querySelector('#go').onclick = () => { SFX.go(); hidePlay(); startParty({ board: SETUP.board, turns: SETUP.turns, pl: SETUP.slots.map((s, i) => ({ slot: i, hero: s.hero, bot: i < SETUP.n ? 0 : s.bot })) }); };
+    r.querySelector('#go').onclick = () => { SFX.go(); hidePlay(); startParty({ board: SETUP.board, turns: SETUP.turns, pl: SETUP.slots.map((s, i) => ({ slot: i, hero: s.hero, bot: i < SETUP.n ? 0 : s.bot, nick: i < SETUP.n ? cleanNick(SV.nicks[i]) : '' })) }); };
   });
 }
 
@@ -92,7 +101,7 @@ function showGrid(mode) {
 function playArcade(gm) {
   if (SV.coins < ARCADE_COST) { modal(tr('Не хватает монет', 'Not enough coins'), tr('Монеты дают за вечеринки и медали. Сыграй вечеринку или свободную игру.', 'Coins come from parties and medals. Play a party or free play.')); return; }
   SV.coins -= ARCADE_COST; save(); SFX.coin(); hidePlay(); APP.scene = 'mini';
-  startMini(gm, [{ slot: 0, hero: SV.hero, bot: 0 }], { arcade: 1, onFinish: S => {
+  startMini(gm, [{ slot: 0, hero: SV.hero, bot: 0, nick: cleanNick(SV.nicks[0]) }], { arcade: 1, onFinish: S => {
     const p = S.pl[0], med = gm.med || S.e.med || [1, 2, 3]; let m = 0; med.forEach((v, i) => { if (p.sc >= v) m = i + 1; }); S.medal = m;
     const old = SV.rec[gm.id]; if (old == null || p.sc > old) { SV.rec[gm.id] = p.sc; S.newRec = old != null; }
     const was = SV.med[gm.id] || 0; if (m > was) { SV.med[gm.id] = m; SV.coins += (m - was) * 4; } SV.coins += m; SV.xp += 20 + m * 10; save();
@@ -100,7 +109,7 @@ function playArcade(gm) {
 }
 function playFree(gm) {
   hidePlay(); APP.scene = 'mini'; const n = SETUP.n;
-  const pl = [0, 1, 2, 3].map(i => ({ slot: i, hero: SETUP.slots[i].hero, bot: i < n ? 0 : (SETUP.slots[i].bot || 2) }));
+  const pl = [0, 1, 2, 3].map(i => ({ slot: i, hero: SETUP.slots[i].hero, bot: i < n ? 0 : (SETUP.slots[i].bot || 2), nick: i < n ? cleanNick(SV.nicks[i]) : '' }));
   startMini(gm, n === 1 ? pl : pl, { onFinish: () => { SV.xp += 10; SV.coins += 1; save(); }, onEnd: () => { APP.goMenu(); showGrid('free'); } });
 }
 function modal(t, s) { const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="box"><h2 style="font-size:26px">${esc(t)}</h2><p>${esc(s)}</p><button class="go" style="align-self:flex-start">${tr('Понятно', 'Got it')}</button></div>`; $ui().querySelector('.in').append(m); const b = m.querySelector('button'); b.focus(); b.onclick = () => m.remove(); }

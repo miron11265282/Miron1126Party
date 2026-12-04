@@ -25,7 +25,7 @@ const ease = t => 1 - Math.pow(1 - t, 3);
 // ---------- сохранение ----------
 const SKEY = 'miron1126party1';
 const SAVE_DEF = () => ({ v: 1, coins: 30, xp: 0, rec: {}, med: {}, played: {}, hero: 0, heroes: [0, 1, 2, 3, 4, 5],
-  set: { lang: 'ru', vol: 0.6, music: 0.35, calm: false, dark: false, big: false, cb: false, turns: 20, bots: 2 }, stats: { parties: 0, wins: 0, games: 0 }, off: {} });
+  nicks: ['', '', '', ''], set: { lang: 'ru', vol: 0.6, music: 0.35, calm: false, dark: false, big: false, cb: false, turns: 20, bots: 2 }, stats: { parties: 0, wins: 0, games: 0 }, off: {} });
 let SV = SAVE_DEF();
 function load() {
   try { const s = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (s && s.v === 1) { const d = SAVE_DEF(); SV = Object.assign(d, s); SV.set = Object.assign(d.set, s.set || {}); SV.stats = Object.assign(d.stats, s.stats || {}); } } catch (e) {}

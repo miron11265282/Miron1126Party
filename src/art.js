@@ -118,3 +118,8 @@ function drawHero(id, x, y, s = 1, mood = 0, t = 0) {
 }
 
 function starW(x, y, r, col) { const pts = []; for (let i = 0; i < 10; i++) { const rr2 = i % 2 ? r * .42 : r, a = -Math.PI / 2 + i * Math.PI / 5; pts.push([x + Math.cos(a) * rr2, y + Math.sin(a) * rr2]); } P(pts, col || '#fff'); }
+
+// ники: свой ник игрока или имя героя
+function pname(p) { return (p && p.nick) || HEROES[p.hero].n[LANG === 'en' ? 1 : 0]; }
+const NICKS = ['Винтик', 'Паяльник', 'Блинчик', 'Шифровка', 'Кубик', 'Звездочёт', 'Тостер', 'Байт', 'Пельмень', 'Отвёртка', 'Сигнал', 'Ракета', 'Шестерёнка', 'Котлета', 'Пиксель', 'Модем', 'Зефир', 'Флешка', 'Чайник', 'Компот', 'Лапша', 'Батарейка', 'Капибара', 'Ёжик', 'Енот', 'Турбо', 'Мармелад', 'Хакер', 'Сырник', 'Динамо'];
+function cleanNick(s) { return String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14); }

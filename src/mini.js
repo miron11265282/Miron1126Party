@@ -18,7 +18,7 @@ let MG = null; // текущая мини-игра
 function startMini(game, pl, opt) {
   const e = ENG[game.eng], seed = (Math.random() * 1e9) | 0;
   const S = { g: game, e, t: 0, T: game.time || e.time || 30, phase: 'intro', pt: 0, seed, rng: mkRng(seed), done: false, opt: opt || {},
-    pl: pl.map((q, i) => ({ i, slot: q.slot, hero: q.hero, bot: q.bot, team: q.team, sc: 0, out: false, fin: 0, rng: mkRng(seed + 99), bt: { cd: 0 }, ready: !!q.bot })) };
+    pl: pl.map((q, i) => ({ i, slot: q.slot, hero: q.hero, bot: q.bot, nick: q.nick, team: q.team, sc: 0, out: false, fin: 0, rng: mkRng(seed + 99), bt: { cd: 0 }, ready: !!q.bot })) };
   S.n = S.pl.length; layout(S);
   e.init && e.init(S);
   S.pl.forEach(p => e.initP && e.initP(S, p));
@@ -110,7 +110,7 @@ function laneFrame(S, p) {
   g.fillStyle = PC[p.slot]; rr(b.x, b.y, b.w, 6, 3); g.fill();
   if (S.e.rows) { drawHero(p.hero, b.x + 40, b.y + b.h / 2 - 6, .8, 0, S.t); txt(fmtSc(S, p), b.x + 86, b.y + b.h / 2, 22, dk ? '#fff' : C.ink, 'left', FD); return; }
   drawHero(p.hero, b.x + 32, b.y + 30, .55, p.fin ? 1 : 0, S.t + p.i);
-  txt(p.bot ? tr('Бот', 'Bot') + ' ' + '★'.repeat(p.bot) : 'P' + (p.slot + 1), b.x + 58, b.y + 30, 14, PC[p.slot], 'left', FT, 600);
+  txt(p.bot ? tr('Бот', 'Bot') + ' ' + '★'.repeat(p.bot) : (p.nick ? p.nick : 'P' + (p.slot + 1)), b.x + 58, b.y + 30, 14, PC[p.slot], 'left', FT, 600);
   txt(fmtSc(S, p), b.x + b.w - 16, b.y + 30, 22, dk ? '#fff' : C.ink, 'right', FD);
 }
 function fmtSc(S, p) { return S.e.fmt ? S.e.fmt(S, p) : String(Math.round(p.sc)); }
@@ -155,7 +155,7 @@ function endCard(S) {
     box(x + 30, yy - 26, w - 60, 52, 16, r.place === 1 ? '#FCE3CF' : '#ECEEF0');
     txt(r.place, x + 58, yy, 24, r.place === 1 ? C.hot : C.soft, 'center', FD);
     drawHero(p.hero, x + 110, yy - 4, .55, r.place === 1 ? 1 : r.place === S.n ? -1 : 0, S.pt);
-    txt(HEROES[p.hero].n[LANG === 'en' ? 1 : 0] + (p.bot ? '' : ' · P' + (p.slot + 1)), x + 146, yy, 18, C.ink, 'left', FT, 600);
+    txt(pname(p) + (p.bot ? '' : ' · P' + (p.slot + 1)), x + 146, yy, 18, C.ink, 'left', FT, 600);
     txt(fmtSc(S, p), x + w - 60, yy, 20, PC[p.slot], 'right', FD);
   });
   if (S.n === 1 && S.medal != null) txt([tr('Без медали', 'No medal'), tr('Бронза', 'Bronze'), tr('Серебро', 'Silver'), tr('Золото', 'Gold')][S.medal] + (S.newRec ? tr(' · новый рекорд!', ' · new record!') : ''), x + 40, y + h - 70, 20, S.medal ? C.hot : C.soft, 'left', FD);
