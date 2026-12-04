@@ -1,5 +1,6 @@
 const { app, BrowserWindow, Menu, shell, dialog } = require('electron');
 const path = require('path');
+const fs = require('fs');
 let autoUpdater = null;
 try { autoUpdater = require('electron-updater').autoUpdater; } catch (e) {}
 Menu.setApplicationMenu(null);
@@ -25,5 +26,12 @@ function setupUpdates() {
   autoUpdater.on('error', () => {});
   setTimeout(() => autoUpdater.checkForUpdates().catch(() => {}), 4000);
 }
-app.whenReady().then(() => { create(); setupUpdates(); });
+// Miron Hub: уровень и достижения игрока видны в лаунчере (файл MironHub/games/party.json)
+const HUB_JS = `(() => { try { const p = curProf(), lv = levelOf(p.xp).l; return { level: lv, money: SV.coins + ' монет', nick: p.nick,
+  achievements: ACHS.filter(a => !a.hidden || SV.ach[a.id]).map(a => ({ id: a.id, icon: SV.ach[a.id] ? '★' : '☆', name: a.n[0], desc: a.d[0], got: !!SV.ach[a.id] })) }; } catch (e) { return null; } })()`;
+function hubReport() {
+  if (!win || win.isDestroyed()) return;
+  win.webContents.executeJavaScript(HUB_JS).then(d => { if (!d) return; const dir = path.join(app.getPath('appData'), 'MironHub', 'games'); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'party.json'), JSON.stringify(d)); }).catch(() => {});
+}
+app.whenReady().then(() => { create(); setupUpdates(); setInterval(hubReport, 20000); win.on('close', hubReport); });
 app.on('window-all-closed', () => app.quit());
