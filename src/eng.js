@@ -501,7 +501,7 @@ ENG.rhythm = {
   updP(S, p, dt, k) {
     p.flash = p.flash.map(f => Math.max(0, f - dt * 4)); const keys = [k.lP, k.aP, k.rP];
     keys.forEach((pr, c) => { if (!pr) return; p.flash[c] = 1; let best = -1, bd = .16; S.notes.forEach((n, i) => { if (n.c === c && !p.hit.has(i) && Math.abs(n.t - S.t) < bd) { bd = Math.abs(n.t - S.t); best = i; } });
-      if (best >= 0) { p.hit.add(best); p.combo++; p.sc += bd < .06 ? 3 : 2; if (p.combo % 10 === 0) floatText('×' + p.combo, p.L.x + p.L.w / 2, p.L.y + p.L.h - 140, PC[p.slot]); } else { p.combo = 0; p.sc = Math.max(0, p.sc - 1); } });
+      if (best >= 0) { p.hit.add(best); p.combo++; p.maxc = Math.max(p.maxc || 0, p.combo); p.sc += bd < .06 ? 3 : 2; if (p.combo % 10 === 0) floatText('×' + p.combo, p.L.x + p.L.w / 2, p.L.y + p.L.h - 140, PC[p.slot]); } else { p.combo = 0; p.sc = Math.max(0, p.sc - 1); } });
     S.notes.forEach((n, i) => { if (!p.hit.has(i) && S.t - n.t > .2 && !n['m' + p.i]) { n['m' + p.i] = 1; p.combo = 0; } });
   },
   bot(S, p, sk) { const out = {}; S.notes.forEach((n, i) => { if (p.hit.has(i) || n['b' + p.i]) return; const dt = n.t - S.t; if (dt < .03 && dt > -.05) { n['b' + p.i] = 1; if (Math.random() < sk + .05) out[['l', 'a', 'r'][n.c]] = 1; } }); return out; },
@@ -544,7 +544,7 @@ ENG.risk = {
   updP(S, p, dt, k) {
     const c = S.g; if (p.fin) return; if (p.w > 0) { p.w -= dt; if (p.w <= 0) { p.r++; p.pot = 0; p.st = 'go'; if (p.r >= (c.rounds || 5)) p.fin = 1; } return; }
     if (k.aP) { const risk = Math.min(.85, Math.pow(p.pot / (c.cap || 30), 2) * .75 + .02); if (p.rng() < risk) { p.pot = 0; p.st = 'bust'; p.w = 1.1; SFX.hit(); burst(p.L.x + p.L.w / 2, p.L.y + p.L.h / 2, '#E5484D', 18); } else { p.pot += 1 + Math.floor(p.rng() * 4); SFX.tick(); } }
-    if ((k.rP || k.lP) && p.pot > 0) { p.sc += p.pot; p.st = 'bank'; p.w = .9; SFX.coin(); floatText('+' + p.pot, p.L.x + p.L.w / 2, p.L.y + 90, PC[p.slot]); }
+    if ((k.rP || k.lP) && p.pot > 0) { p.bestPot = Math.max(p.bestPot || 0, p.pot); p.sc += p.pot; p.st = 'bank'; p.w = .9; SFX.coin(); floatText('+' + p.pot, p.L.x + p.L.w / 2, p.L.y + 90, PC[p.slot]); }
   },
   bot(S, p, sk) { if (p.w > 0 || p.fin) return {}; if (!botEvery(p, .3)) return {}; const stop = (S.g.cap || 30) * (.25 + (p.bt.greed ?? (p.bt.greed = Math.random() * .3)) + (1 - sk) * .15); if (p.pot >= stop) { p.bt.greed = null; return { r: 1 }; } return { a: 1 }; },
   draw() {},
@@ -567,7 +567,7 @@ ENG.hilo = {
   upd() {},
   updP(S, p, dt, k) {
     if (p.w > 0) { p.w -= dt; return; } const a = S.seq[p.pos], b = S.seq[p.pos + 1]; let pickk = k.lP ? -1 : k.rP ? 1 : 0; if (!pickk) return;
-    const ok = b === a || (pickk > 0 ? b > a : b < a); p.pos++; p.ok = ok; p.w = .45; if (ok) { p.st++; p.sc += p.st; SFX.ok(); } else { p.st = 0; SFX.bad(); }
+    const ok = b === a || (pickk > 0 ? b > a : b < a); p.pos++; p.ok = ok; p.w = .45; if (ok) { p.st++; p.best = Math.max(p.best || 0, p.st); p.sc += p.st; SFX.ok(); } else { p.st = 0; SFX.bad(); }
   },
   bot(S, p, sk) { if (p.w > 0 || !botEvery(p, .6 - sk * .3)) return {}; const a = S.seq[p.pos], mid = ((S.g.max || 13) + 1) / 2, smart = a < mid ? 1 : -1; const v = Math.random() < sk ? smart : -smart; return v > 0 ? { r: 1 } : { l: 1 }; },
   draw() {},

@@ -5,7 +5,10 @@ const { chromium } = require('playwright'); const fs = require('fs'); const path
   await pg.goto('http://localhost:8765/docs/play/index.html'); await pg.waitForFunction(() => window.__party); await pg.waitForTimeout(500);
   const D = path.join(__dirname, '../docs/img');
   const shot = async n => { await pg.waitForTimeout(120); const buf = await pg.screenshot({ type: 'jpeg', quality: 82 }); fs.writeFileSync(path.join(D, n + '.jpg'), buf); };
-  await shot('menu');
+  await pg.evaluate(() => { curProf().nick = 'Мирон'; curProf().col = 0; curProf().badge = 1; curProf().title = 'Душа компании'; SV.titles.push('Душа компании'); curProf().xp = 2600; curProf().st = { parties: 14, wins: 6, games: 140, gwins: 52 }; curProf().fav = { c_burger: 9 }; ['p1', 'w1', 'nk', 'col', 'bdg', 'm1', 'm10'].forEach(id => SV.ach[id] = 1); showMain(); });
+  await pg.waitForTimeout(300); await shot('menu');
+  await pg.evaluate(() => showProfile()); await shot('profile');
+  await pg.evaluate(() => showAch()); await shot('awards');
   await pg.evaluate(() => { document.getElementById('ui').innerHTML = ''; startParty({ board: 1, turns: 20, pl: [0, 1, 2, 3].map(i => ({ slot: i, hero: [0, 1, 4, 6][i], bot: 2 })) }); for (let f = 0; f < 60 * 30; f++) { partyUpdate(1 / 60); if (PT.st === 'roll' && PT.cur === 1) break; } for (let f = 0; f < 20; f++) partyUpdate(1 / 60); });
   await shot('board');
   for (const id of ['c_burger', 'p_unscrew', 's_trace', 'c_chop', 'p_magnet', 'm_courier']) {

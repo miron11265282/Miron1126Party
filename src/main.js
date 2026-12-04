@@ -14,26 +14,6 @@ function screen(html, after) {
 }
 APP.goMenu = function () { APP.scene = 'menu'; MG = null; PT = null; soloInput = false; document.body.classList.remove('play'); document.getElementById('pause').style.display = 'none'; showMain(); };
 function hidePlay() { $ui().innerHTML = ''; document.body.classList.add('play'); document.getElementById('pause').style.display = 'block'; }
-function statPills() { const lv = level(); return `<div class="stat"><span class="pill">${tr('Уровень', 'Level')} <b>${lv.l}</b></span><span class="pill">${tr('Монеты', 'Coins')} <b>${SV.coins}</b></span></div>`; }
-
-function showMain() {
-  APP.screen = 'main';
-  screen(`<div class="wall">party</div><div class="logo"><i></i>miron1126</div>${statPills()}
-  <h1>Miron1126<br>Party</h1><p class="lead">${tr('Вечеринка на 1–4 игроков за одной клавиатурой: доска, кубик, звёзды и 60 мини-игр.', 'A party for 1–4 players on one keyboard: a board, dice, stars and 60 mini-games.')}</p>
-  <div class="menu">
-    <button class="big main" id="m-party" autofocus>${tr('Вечеринка', 'Party')} <small>${tr('доска и мини-игры', 'board + mini-games')}</small></button>
-    <button class="big" id="m-arc">${tr('Мини-аркада', 'Mini arcade')} <small>${tr('рекорды и медали', 'records & medals')}</small></button>
-    <button class="big" id="m-free">${tr('Свободная игра', 'Free play')} <small>${GAMES.length} ${tr('мини-игр', 'games')}</small></button>
-    <div style="display:flex;gap:10px"><button class="big" id="m-hero" style="flex:1">${tr('Герои', 'Heroes')}</button><button class="big" id="m-set" style="flex:1">${tr('Настройки', 'Settings')}</button></div>
-  </div>`, r => {
-    r.querySelector('#m-party').onclick = () => { SFX.ok(); showSetup(); };
-    r.querySelector('#m-arc').onclick = () => { SFX.ok(); showGrid('arcade'); };
-    r.querySelector('#m-free').onclick = () => { SFX.ok(); showGrid('free'); };
-    r.querySelector('#m-hero').onclick = () => { SFX.ok(); showHeroes(); };
-    r.querySelector('#m-set').onclick = () => { SFX.ok(); showSettings(); };
-  });
-}
-
 // ---------- настройка вечеринки ----------
 function showSetup() {
   APP.screen = 'setup';
@@ -50,19 +30,32 @@ function showSetup() {
         d.innerHTML = `<span class="lbl">${human ? 'P' + (i + 1) + ' · ' + KEYS[i].name : tr('Бот', 'Bot')}</span>`;
         const row = document.createElement('div'); row.className = 'row';
         const pv = document.createElement('button'), nx = document.createElement('button'); pv.className = nx.className = 'sq'; pv.textContent = '‹'; nx.textContent = '›'; pv.setAttribute('aria-label', tr('Предыдущий герой', 'Previous hero')); nx.setAttribute('aria-label', tr('Следующий герой', 'Next hero'));
-        const cyc = dir => { let h = s.hero; for (let k = 0; k < 12; k++) { h = (h + dir + 12) % 12; if (own.includes(h) && !SETUP.slots.some((o, j) => j !== i && o.hero === h)) break; } s.hero = h; SFX.tick(); draw(); };
+        const cyc = dir => { let h = s.hero; for (let k = 0; k < 12; k++) { h = (h + dir + 12) % 12; if (own.includes(h) && !SETUP.slots.some((o, j) => j !== i && o.hero === h)) break; } s.hero = h; const sp = i < SETUP.n && slotProfile(i); if (sp) { sp.hero = h; save(); } SFX.tick(); draw(); };
         pv.onclick = () => cyc(-1); nx.onclick = () => cyc(1);
         row.append(pv, heroCanvas(s.hero, 60), nx); d.append(row);
         if (human) {
+          const pr = slotProfile(i);
+          const sel = document.createElement('select'); sel.className = 'nick'; sel.name = 'prof' + i; sel.setAttribute('aria-label', tr('Профиль игрока ', 'Player profile ') + (i + 1));
+          SV.profiles.forEach((p, k) => { const o = document.createElement('option'); o.value = k; o.textContent = (p.nick || HEROES[p.hero].n[LANG === 'en' ? 1 : 0]) + ' · ' + tr('ур. ', 'lv ') + levelOf(p.xp).l; sel.append(o); });
+          const og = document.createElement('option'); og.value = -1; og.textContent = tr('Гость', 'Guest'); sel.append(og); sel.value = SV.slotProf[i];
+          sel.onchange = () => { const v = +sel.value; SV.slotProf.forEach((x, j) => { if (j !== i && x === v && v >= 0) SV.slotProf[j] = -1; }); SV.slotProf[i] = v; const np = slotProfile(i); if (np && !SETUP.slots.some((o, j) => j !== i && o.hero === np.hero)) s.hero = np.hero; save(); SFX.tick(); draw(); };
+          sel.onkeydown = e => e.stopPropagation(); d.append(sel);
+          if (!pr) {
+            const nr = document.createElement('div'); nr.className = 'row';
+            const inp = document.createElement('input'); inp.className = 'nick'; inp.maxLength = 14; inp.name = 'nick' + i; inp.autocomplete = 'off'; inp.spellcheck = false;
+            inp.placeholder = HEROES[s.hero].n[LANG === 'en' ? 1 : 0] + '…'; inp.value = SV.nicks[i] || ''; inp.setAttribute('aria-label', tr('Ник гостя ', 'Guest nickname ') + (i + 1));
+            inp.oninput = () => { SV.nicks[i] = cleanNick(inp.value); save(); };
+            inp.onkeydown = e => e.stopPropagation();
+            const rb = document.createElement('button'); rb.className = 'sq'; rb.textContent = '?'; rb.title = tr('Случайный ник', 'Random nickname'); rb.setAttribute('aria-label', rb.title);
+            rb.onclick = () => { let n; do n = pick(NICKS); while (SV.nicks.includes(n)); SV.nicks[i] = inp.value = n; save(); SFX.tick(); };
+            nr.append(inp, rb); d.append(nr);
+          }
+        } else {
           const nr = document.createElement('div'); nr.className = 'row';
-          const inp = document.createElement('input'); inp.className = 'nick'; inp.maxLength = 14; inp.name = 'nick' + i; inp.autocomplete = 'off'; inp.spellcheck = false;
-          inp.placeholder = HEROES[s.hero].n[LANG === 'en' ? 1 : 0] + '…'; inp.value = SV.nicks[i] || ''; inp.setAttribute('aria-label', tr('Ник игрока ', 'Player nickname ') + (i + 1));
-          inp.oninput = () => { SV.nicks[i] = cleanNick(inp.value); save(); };
-          inp.onkeydown = e => e.stopPropagation();
-          const rb = document.createElement('button'); rb.className = 'sq'; rb.textContent = '?'; rb.title = tr('Случайный ник', 'Random nickname'); rb.setAttribute('aria-label', rb.title);
-          rb.onclick = () => { let n; do n = pick(NICKS); while (SV.nicks.includes(n)); SV.nicks[i] = inp.value = n; save(); SFX.tick(); };
-          nr.append(inp, rb); d.append(nr);
-        } else { const nm = document.createElement('b'); nm.textContent = HEROES[s.hero].n[LANG === 'en' ? 1 : 0]; d.append(nm); }
+          const inp = document.createElement('input'); inp.className = 'nick'; inp.maxLength = 14; inp.name = 'bot' + i; inp.autocomplete = 'off'; inp.spellcheck = false;
+          inp.placeholder = tr('Случайный ник…', 'Random nickname…'); inp.value = SV.botNicks[i] || ''; inp.setAttribute('aria-label', tr('Ник бота ', 'Bot nickname ') + (i + 1));
+          inp.oninput = () => { SV.botNicks[i] = cleanNick(inp.value); save(); }; inp.onkeydown = e => e.stopPropagation(); nr.append(inp); d.append(nr);
+        }
         if (!human) { const b = document.createElement('button'); b.className = 'who'; b.textContent = tr('Сложность: ', 'Level: ') + ['', tr('лёгкий', 'easy'), tr('средний', 'normal'), tr('сильный', 'hard')][s.bot]; b.onclick = () => { s.bot = s.bot % 3 + 1; SFX.tick(); draw(); }; d.append(b); }
         box.append(d);
       });
@@ -71,7 +64,7 @@ function showSetup() {
     r.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { SETUP.n = +b.dataset.n; r.querySelectorAll('[data-n]').forEach(x => x.setAttribute('aria-pressed', x === b)); SFX.tick(); draw(); });
     r.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { SETUP.board = +b.dataset.b; r.querySelectorAll('[data-b]').forEach(x => x.setAttribute('aria-pressed', x === b)); SFX.tick(); });
     r.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { SETUP.turns = +b.dataset.t; r.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x === b)); SFX.tick(); });
-    r.querySelector('#go').onclick = () => { SFX.go(); hidePlay(); startParty({ board: SETUP.board, turns: SETUP.turns, pl: SETUP.slots.map((s, i) => ({ slot: i, hero: s.hero, bot: i < SETUP.n ? 0 : s.bot, nick: i < SETUP.n ? cleanNick(SV.nicks[i]) : '' })) }); };
+    r.querySelector('#go').onclick = () => { SFX.go(); hidePlay(); startParty({ board: SETUP.board, turns: SETUP.turns, pl: SETUP.slots.map((s, i) => ({ slot: i, hero: s.hero, bot: i < SETUP.n ? 0 : s.bot, nick: slotNick(i, i >= SETUP.n) })) }); };
   });
 }
 
@@ -101,16 +94,16 @@ function showGrid(mode) {
 function playArcade(gm) {
   if (SV.coins < ARCADE_COST) { modal(tr('Не хватает монет', 'Not enough coins'), tr('Монеты дают за вечеринки и медали. Сыграй вечеринку или свободную игру.', 'Coins come from parties and medals. Play a party or free play.')); return; }
   SV.coins -= ARCADE_COST; save(); SFX.coin(); hidePlay(); APP.scene = 'mini';
-  startMini(gm, [{ slot: 0, hero: SV.hero, bot: 0, nick: cleanNick(SV.nicks[0]) }], { arcade: 1, onFinish: S => {
+  SV.slotProf[0] = SV.cur; startMini(gm, [{ slot: 0, hero: curProf().hero, bot: 0, nick: curProf().nick }], { arcade: 1, onFinish: S => {
     const p = S.pl[0], med = gm.med || S.e.med || [1, 2, 3]; let m = 0; med.forEach((v, i) => { if (p.sc >= v) m = i + 1; }); S.medal = m;
     const old = SV.rec[gm.id]; if (old == null || p.sc > old) { SV.rec[gm.id] = p.sc; S.newRec = old != null; }
-    const was = SV.med[gm.id] || 0; if (m > was) { SV.med[gm.id] = m; SV.coins += (m - was) * 4; } SV.coins += m; SV.xp += 20 + m * 10; save();
+    const was = SV.med[gm.id] || 0; if (m > was) { SV.med[gm.id] = m; SV.coins += (m - was) * 4; } SV.coins += m; save();
   }, onEnd: () => { APP.goMenu(); showGrid('arcade'); } });
 }
 function playFree(gm) {
   hidePlay(); APP.scene = 'mini'; const n = SETUP.n;
-  const pl = [0, 1, 2, 3].map(i => ({ slot: i, hero: SETUP.slots[i].hero, bot: i < n ? 0 : (SETUP.slots[i].bot || 2), nick: i < n ? cleanNick(SV.nicks[i]) : '' }));
-  startMini(gm, n === 1 ? pl : pl, { onFinish: () => { SV.xp += 10; SV.coins += 1; save(); }, onEnd: () => { APP.goMenu(); showGrid('free'); } });
+  const pl = [0, 1, 2, 3].map(i => ({ slot: i, hero: SETUP.slots[i].hero, bot: i < n ? 0 : (SETUP.slots[i].bot || 2), nick: slotNick(i, i >= n) }));
+  startMini(gm, n === 1 ? pl : pl, { onFinish: () => { SV.coins += 1; save(); }, onEnd: () => { APP.goMenu(); showGrid('free'); } });
 }
 function modal(t, s) { const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="box"><h2 style="font-size:26px">${esc(t)}</h2><p>${esc(s)}</p><button class="go" style="align-self:flex-start">${tr('Понятно', 'Got it')}</button></div>`; $ui().querySelector('.in').append(m); const b = m.querySelector('button'); b.focus(); b.onclick = () => m.remove(); }
 
@@ -121,39 +114,16 @@ function showHeroes() {
     const fill = () => { const hs = r.querySelector('#hs'); hs.innerHTML = ''; HEROES.forEach((h, i) => { const own = SV.heroes.includes(i); const b = document.createElement('button'); b.className = 'hero'; b.setAttribute('aria-pressed', SV.hero === i);
       b.append(heroCanvas(i, 55, SV.hero === i ? 1 : 0)); const n = document.createElement('span'); n.textContent = tr(h.n[0], h.n[1]); b.append(n); const s = document.createElement('small'); s.textContent = own ? (SV.hero === i ? tr('выбран', 'selected') : tr('открыт', 'unlocked')) : HERO_COST[i] + tr(' монет', ' coins'); b.append(s);
       if (!own) b.style.opacity = .6;
-      b.onclick = () => { if (own) { SV.hero = i; SETUP.slots[0].hero = i; save(); SFX.ok(); fill(); return; } if (SV.coins >= HERO_COST[i]) { SV.coins -= HERO_COST[i]; SV.heroes.push(i); SV.hero = i; save(); SFX.star(); showHeroes(); } else { SFX.bad(); modal(tr('Пока не хватает', 'Not yet'), tr('Нужно ', 'You need ') + HERO_COST[i] + tr(' монет. Сейчас: ', ' coins. You have: ') + SV.coins + '.'); } };
+      b.onclick = () => { if (own) { SV.hero = curProf().hero = i; SETUP.slots[0].hero = i; ACH.check(); save(); SFX.ok(); fill(); return; } if (SV.coins >= HERO_COST[i]) { SV.coins -= HERO_COST[i]; SV.heroes.push(i); SV.hero = curProf().hero = i; SETUP.slots[0].hero = i; ACH.check(); save(); SFX.star(); showHeroes(); } else { SFX.bad(); modal(tr('Пока не хватает', 'Not yet'), tr('Нужно ', 'You need ') + HERO_COST[i] + tr(' монет. Сейчас: ', ' coins. You have: ') + SV.coins + '.'); } };
       hs.append(b); }); };
     fill();
-  });
-}
-
-// ---------- настройки ----------
-function showSettings() {
-  const s = SV.set;
-  screen(`<div class="top"><button class="back" data-back>← ${tr('Меню', 'Menu')}</button><h2>${tr('Настройки', 'Settings')}</h2></div>
-  <div class="set">
-    <label>${tr('Язык', 'Language')}<span class="tabs"><button class="tab" data-l="ru" aria-pressed="${LANG === 'ru'}">RU</button><button class="tab" data-l="en" aria-pressed="${LANG === 'en'}">EN</button></span></label>
-    <label>${tr('Тёмная тема', 'Dark theme')}<input type="checkbox" id="dk" ${s.dark ? 'checked' : ''}></label>
-    <label>${tr('Звуки', 'Sounds')}<input type="range" id="vol" min="0" max="1" step=".05" value="${s.vol}"></label>
-    <label>${tr('Музыка', 'Music')}<input type="range" id="mus" min="0" max="1" step=".05" value="${s.music}"></label>
-    <label>${tr('Меньше движения', 'Reduce motion')}<input type="checkbox" id="calm" ${s.calm ? 'checked' : ''}></label>
-    <label>${tr('Сбросить прогресс', 'Reset progress')}<button class="who" id="rst">${tr('Сбросить', 'Reset')}</button></label>
-  </div>
-  <p class="lbl" style="margin:24px 0 0">${tr('Клавиши: у каждого игрока влево, вправо и действие. Геймпады подключаются сами.', 'Keys: each player has left, right and action. Gamepads work automatically.')}</p>
-  <div class="keys">${KEYS.map((k, i) => `<div style="border-color:${PC[i]}"><b>P${i + 1}</b><kbd>${k.name.split(' ').join('</kbd> <kbd>')}</kbd></div>`).join('')}</div>`, r => {
-    r.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { s.lang = LANG = b.dataset.l; document.documentElement.lang = LANG; save(); showSettings(); });
-    r.querySelector('#dk').onchange = e => { s.dark = e.target.checked; document.body.classList.toggle('dark', s.dark); save(); };
-    r.querySelector('#calm').onchange = e => { s.calm = e.target.checked; save(); };
-    r.querySelector('#vol').oninput = e => { s.vol = +e.target.value; AU.vol(s.vol); save(); };
-    r.querySelector('#mus').oninput = e => { s.music = +e.target.value; save(); };
-    r.querySelector('#rst').onclick = () => { if (r.querySelector('#rst').dataset.sure) { localStorage.removeItem(SKEY); SV = SAVE_DEF(); LANG = 'ru'; save(); APP.goMenu(); } else { r.querySelector('#rst').dataset.sure = 1; r.querySelector('#rst').textContent = tr('Точно? Ещё раз', 'Sure? Click again'); } };
   });
 }
 
 // ---------- пауза ----------
 function togglePause() {
   if (APP.scene === 'menu') return; APP.paused = !APP.paused;
-  if (APP.paused) { const r = $ui(); r.innerHTML = `<div class="scr"><div class="in"><div class="modal"><div class="box"><h2>${tr('Пауза', 'Paused')}</h2><button class="big main" id="pc">${tr('Продолжить', 'Resume')}</button><button class="big" id="pm">${tr('Выйти в меню', 'Quit to menu')}</button></div></div></div></div>`; r.querySelector('#pc').focus(); r.querySelector('#pc').onclick = togglePause; r.querySelector('#pm').onclick = () => { APP.paused = false; APP.goMenu(); }; }
+  if (APP.paused) { cnt('pauses'); ACH.check(); const r = $ui(); r.innerHTML = `<div class="scr"><div class="in"><div class="modal"><div class="box"><h2>${tr('Пауза', 'Paused')}</h2><button class="big main" id="pc">${tr('Продолжить', 'Resume')}</button><button class="big" id="pm">${tr('Выйти в меню', 'Quit to menu')}</button></div></div></div></div>`; r.querySelector('#pc').focus(); r.querySelector('#pc').onclick = togglePause; r.querySelector('#pm').onclick = () => { APP.paused = false; APP.goMenu(); }; }
   else $ui().innerHTML = '';
 }
 
@@ -186,12 +156,12 @@ function loop(ts) {
   requestAnimationFrame(loop);
 }
 function boot() {
-  load(); document.documentElement.lang = LANG; document.body.classList.toggle('dark', SV.set.dark);
-  SETUP.slots[0].hero = SV.hero; if (SETUP.slots.slice(1).some(s => s.hero === SV.hero)) SETUP.slots.find((s, i) => i && s.hero === SV.hero).hero = [0, 1, 2, 3, 4, 5].find(h => !SETUP.slots.some(s => s.hero === h));
+  load(); profInit(); document.documentElement.lang = LANG; applyLook();
+  SV.hero = curProf().hero; SETUP.slots[0].hero = SV.hero; if (SETUP.slots.slice(1).some(s => s.hero === SV.hero)) SETUP.slots.find((s, i) => i && s.hero === SV.hero).hero = [0, 1, 2, 3, 4, 5].find(h => !SETUP.slots.some(s => s.hero === h));
   initCanvas(); initInput();
   addEventListener('keydown', e => { if (e.code === 'Escape') togglePause(); });
   document.getElementById('pause').onclick = togglePause;
-  showMain(); requestAnimationFrame(loop);
+  (SV.profiles.length > 1 || !curProf().nick) ? showWho(true) : showMain(); requestAnimationFrame(loop);
   window.__party = { APP, GAMES, ENG, startMini, startParty, get MG() { return MG; }, get PT() { return PT; }, SV };
 }
 document.fonts && document.fonts.ready ? document.fonts.ready.then(boot) : addEventListener('load', boot);

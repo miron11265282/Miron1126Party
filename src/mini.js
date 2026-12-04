@@ -75,7 +75,7 @@ function finishMini(S) {
     ord = [...S.pl].sort((a, b) => val(b) - val(a));
     S.res = S.pl.map(p => ({ i: p.i, place: 1 + ord.filter(q => val(q) > val(p)).length, sc: p.sc }));
   }
-  S.opt.onFinish && S.opt.onFinish(S); SFX.win();
+  S.opt.onFinish && S.opt.onFinish(S); ACH.mini(S); SFX.win();
   S.pl.forEach(p => { if (S.res[p.i].place === 1) burst(p.box.x + p.box.w / 2, p.box.y + 60, PC[p.slot], 26, 240); });
   SV.stats.games++; save();
 }
@@ -110,7 +110,7 @@ function laneFrame(S, p) {
   g.fillStyle = PC[p.slot]; rr(b.x, b.y, b.w, 6, 3); g.fill();
   if (S.e.rows) { drawHero(p.hero, b.x + 40, b.y + b.h / 2 - 6, .8, 0, S.t); txt(fmtSc(S, p), b.x + 86, b.y + b.h / 2, 22, dk ? '#fff' : C.ink, 'left', FD); return; }
   drawHero(p.hero, b.x + 32, b.y + 30, .55, p.fin ? 1 : 0, S.t + p.i);
-  txt(p.bot ? tr('Бот', 'Bot') + ' ' + '★'.repeat(p.bot) : (p.nick ? p.nick : 'P' + (p.slot + 1)), b.x + 58, b.y + 30, 14, PC[p.slot], 'left', FT, 600);
+  if (p.bot) txt((p.nick || tr('Бот', 'Bot')) + ' ' + '★'.repeat(p.bot), b.x + 58, b.y + 30, 14, PC[p.slot], 'left', FT, 600); else drawNick(p, b.x + 58, b.y + 30, 14); playerMark(p.slot, b.x + 18, b.y + 14, 6);
   txt(fmtSc(S, p), b.x + b.w - 16, b.y + 30, 22, dk ? '#fff' : C.ink, 'right', FD);
 }
 function fmtSc(S, p) { return S.e.fmt ? S.e.fmt(S, p) : String(Math.round(p.sc)); }

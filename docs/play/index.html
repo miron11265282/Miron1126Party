@@ -95,6 +95,71 @@ kbd{font:600 13px var(--txt);background:var(--bg);border-radius:6px;padding:1px 
 .modal{position:absolute;inset:0;background:rgba(21,23,27,.45);display:grid;place-items:center}
 .modal .box{background:var(--card);border-radius:28px;padding:34px 40px;width:520px;display:flex;flex-direction:column;gap:10px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 1.1 */
+.row4{display:grid;grid-template-columns:repeat(4,auto);gap:8px;width:max-content}
+.row4 .big{padding:12px 18px;font-size:16px;gap:8px}
+.pill.me{border:0;cursor:pointer;color:var(--ink)}
+.pill.me:hover,.pill.me:focus-visible{background:var(--ink);color:var(--bg)}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.xpbar{display:inline-block;width:70px;height:6px;border-radius:9px;background:var(--line);overflow:hidden;vertical-align:middle}
+.xpbar i{display:block;height:100%;background:var(--hot);border-radius:9px}
+.soft{color:var(--soft);font-weight:500;margin-left:6px}
+.profs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:10px}
+.pcard{border:0;background:var(--card);border-radius:26px;padding:18px 14px 16px;display:flex;flex-direction:column;align-items:center;gap:4px;font:600 15px var(--txt);color:var(--ink);border-top:8px solid var(--c,var(--line));min-height:220px;justify-content:center}
+.pcard b{font:800 18px var(--disp);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcard small{color:var(--soft);font-weight:500}
+.pcard[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}
+.pcard:hover,.pcard:focus-visible{transform:translateY(-3px)}
+.pcard.add{border-top-color:transparent;border:2px dashed var(--line);background:transparent}
+.plus{font:800 54px var(--disp);color:var(--hot);line-height:1}
+.prof{display:grid;grid-template-columns:400px 1fr;gap:34px;margin-top:4px}
+.pleft,.pright{display:flex;flex-direction:column;gap:8px}
+.pright .lbl{margin-top:6px}
+.pav{position:relative;background:var(--card);border-radius:28px;height:200px;display:grid;place-items:center;border-top:8px solid var(--c)}
+.pav canvas{width:220px;height:220px;margin-top:-10px}
+.pav .sq{position:absolute;top:80px;background:var(--bg)}
+.pav #hp{left:14px}.pav #hn2{right:14px}
+.nick.wide{width:100%}
+.nick.need{border-color:var(--hot)}
+.lvl{display:grid;grid-template-columns:1fr auto;gap:6px;background:var(--card);border-radius:18px;padding:12px 16px}
+.lvl b{font:800 16px var(--disp)}.lvl span{color:var(--soft);font-weight:600;font-variant-numeric:tabular-nums}
+.lvl .xpbar{grid-column:1/3;width:100%;height:8px}
+.pst{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pst div{background:var(--card);border-radius:16px;padding:10px;text-align:center}
+.pst b{display:block;font:800 20px var(--disp);font-variant-numeric:tabular-nums}.pst span{font-size:12px;color:var(--soft)}
+.fav{margin:0;font-size:14px;color:var(--ink2)}
+.sw{display:flex;gap:8px}
+.swc{width:36px;height:36px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 2px var(--line)}
+.swc[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.bdg{display:grid;grid-template-columns:repeat(11,1fr);gap:6px}
+.bd1{border:0;background:var(--card);border-radius:12px;height:42px;display:grid;place-items:center;font:700 16px var(--txt);color:var(--soft)}
+.bd1[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--hot)}
+.bd1:disabled{opacity:.28}
+.tab:disabled{opacity:.35}
+.tabs.wrap{max-width:720px}
+.pbtn{display:flex;gap:12px;align-items:center;margin-top:12px}
+.who.danger{color:#C2362B}
+.scroll{height:540px;overflow:auto;padding-right:8px}
+.achs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ach{background:var(--card);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;opacity:.55;border-left:6px solid var(--line)}
+.ach.ok{opacity:1;border-left-color:var(--hot)}
+.ach b{font:700 15px var(--disp)}.ach span{font-size:13px;color:var(--ink2)}.ach em{font-size:12px;color:var(--hot);font-style:normal;font-weight:600}
+.rebind{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.rebind>div{background:var(--card);border-radius:20px;padding:14px 16px;border-top:6px solid;display:flex;flex-direction:column;gap:5px}
+.rebind b{font:800 20px var(--disp)}
+.rebind .nick{width:100%}
+.kb{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:8px;font:700 16px var(--txt);color:var(--ink)}
+.kb:hover{border-color:var(--ink)}
+.kb.wait{border-color:var(--hot);color:var(--hot)}
+.set{max-width:none}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:64px;align-items:center;display:flex;flex-direction:column;gap:8px;z-index:50;pointer-events:none}
+.toast{background:#15171B;color:#F5F6F7;border-left:6px solid #F2700C;border-radius:16px;padding:12px 18px;min-width:260px;max-width:380px;box-shadow:0 18px 30px -18px rgba(0,0,0,.7);animation:tin .25s ease-out;font:500 14px var(--txt)}
+.toast b{display:block;font:700 15px var(--disp);margin-bottom:2px}
+.toast.out{opacity:0;transform:translateX(30px);transition:.4s}
+@keyframes tin{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
+body.bigtxt .lead,body.bigtxt .lbl,body.bigtxt .tab,body.bigtxt .who,body.bigtxt .pill,body.bigtxt .ach span,body.bigtxt .set label,body.bigtxt .big small,body.bigtxt .toast{font-size:117%}
 </style>
 </head>
 <body>
@@ -137,7 +202,7 @@ function load() {
   LANG = SV.set.lang;
 }
 function save() { try { localStorage.setItem(SKEY, JSON.stringify(SV)); } catch (e) {} }
-const level = () => { let xp = SV.xp, l = 1, need = 100; while (xp >= need && l < 100) { xp -= need; l++; need = 100 + l * 20; } return { l, xp, need }; };
+let level = () => { let xp = SV.xp, l = 1, need = 100; while (xp >= need && l < 100) { xp -= need; l++; need = 100 + l * 20; } return { l, xp, need }; };
 
 // ---------- холст ----------
 let cv, g, SC = 1, DPR = 1;
@@ -159,11 +224,12 @@ function frameBegin() { g.setTransform(SC * DPR, 0, 0, SC * DPR, 0, 0); }
 function rr(x, y, w, h, r) { if (w < 0) { x += w; w = -w; } if (h < 0) { y += h; h = -h; } r = Math.max(0, Math.min(r, w / 2, h / 2)); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function box(x, y, w, h, r, fill, stroke, lw) { rr(x, y, w, h, r); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 2; g.stroke(); } }
 function circ(x, y, r, fill, stroke, lw) { g.beginPath(); g.arc(x, y, r, 0, 7); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 2; g.stroke(); } }
-function txt(s, x, y, size, col, al, font, wt) { g.font = `${wt || (font === FD ? 800 : 600)} ${size}px ${font || FT}`; g.fillStyle = col || C.ink; g.textAlign = al || 'left'; g.textBaseline = 'middle'; g.fillText(s, x, y); }
+function txt(s, x, y, size, col, al, font, wt) { if (SV.set.big && size < 26) size = Math.round(size * 1.18); g.font = `${wt || (font === FD ? 800 : 600)} ${size}px ${font || FT}`; g.fillStyle = col || C.ink; g.textAlign = al || 'left'; g.textBaseline = 'middle'; g.fillText(s, x, y); }
 function line(x1, y1, x2, y2, col, lw) { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.strokeStyle = col; g.lineWidth = lw || 2; g.stroke(); }
 function shadow(x, y, w, h) { g.fillStyle = 'rgba(21,23,27,.10)'; g.beginPath(); g.ellipse(x, y, w, h, 0, 0, 7); g.fill(); }
 function wrapText(s, x, y, maxW, size, col, lh, al) {
-  g.font = `500 ${size}px ${FT}`; const words = s.split(' '); let ln = '', yy = y;
+  const big = SV.set.big && size < 26; if (big) lh = Math.round(lh * 1.18);
+  g.font = `500 ${big ? Math.round(size * 1.18) : size}px ${FT}`; const words = s.split(' '); let ln = '', yy = y;
   for (const w of words) { const t = ln ? ln + ' ' + w : w; if (g.measureText(t).width > maxW && ln) { txt(ln, x, yy, size, col, al, FT, 500); ln = w; yy += lh; } else ln = t; }
   if (ln) txt(ln, x, yy, size, col, al, FT, 500); return yy;
 }
@@ -186,7 +252,7 @@ function readInputs(bots) {
     let l = k.l.some(keyOf), r = k.r.some(keyOf), a = k.a.some(keyOf);
     // мышь / касание — для игрока 1
     if (i === 0) { if (MOUSE.down) a = true; if (TOUCH.l) l = true; if (TOUCH.r) r = true; if (TOUCH.a) a = true; }
-    const gp = navigator.getGamepads ? navigator.getGamepads()[i] : null;
+    const gp = navigator.getGamepads ? navigator.getGamepads()[SV.pads && SV.pads[i] >= 0 ? SV.pads[i] : i] : null;
     if (gp) { const ax = gp.axes[0] || 0; if (ax < -.5 || (gp.buttons[14] && gp.buttons[14].pressed)) l = true; if (ax > .5 || (gp.buttons[15] && gp.buttons[15].pressed)) r = true; if (gp.buttons[0] && gp.buttons[0].pressed) a = true; }
     if (bots && bots[i]) { const b = bots[i]; l = !!b.l; r = !!b.r; a = !!b.a; }
     s.lP = l && !s.l; s.rP = r && !s.r; s.aP = a && !s.a; s.l = l; s.r = r; s.a = a;
@@ -390,7 +456,6 @@ function starW(x, y, r, col) { const pts = []; for (let i = 0; i < 10; i++) { co
 // ники: свой ник игрока или имя героя
 function pname(p) { return (p && p.nick) || HEROES[p.hero].n[LANG === 'en' ? 1 : 0]; }
 const NICKS = ['Винтик', 'Паяльник', 'Блинчик', 'Шифровка', 'Кубик', 'Звездочёт', 'Тостер', 'Байт', 'Пельмень', 'Отвёртка', 'Сигнал', 'Ракета', 'Шестерёнка', 'Котлета', 'Пиксель', 'Модем', 'Зефир', 'Флешка', 'Чайник', 'Компот', 'Лапша', 'Батарейка', 'Капибара', 'Ёжик', 'Енот', 'Турбо', 'Мармелад', 'Хакер', 'Сырник', 'Динамо'];
-function cleanNick(s) { return String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14); }
 
 // Каркас мини-игры: заставка с правилами → отсчёт → игра → итоги
 'use strict';
@@ -469,7 +534,7 @@ function finishMini(S) {
     ord = [...S.pl].sort((a, b) => val(b) - val(a));
     S.res = S.pl.map(p => ({ i: p.i, place: 1 + ord.filter(q => val(q) > val(p)).length, sc: p.sc }));
   }
-  S.opt.onFinish && S.opt.onFinish(S); SFX.win();
+  S.opt.onFinish && S.opt.onFinish(S); ACH.mini(S); SFX.win();
   S.pl.forEach(p => { if (S.res[p.i].place === 1) burst(p.box.x + p.box.w / 2, p.box.y + 60, PC[p.slot], 26, 240); });
   SV.stats.games++; save();
 }
@@ -504,7 +569,7 @@ function laneFrame(S, p) {
   g.fillStyle = PC[p.slot]; rr(b.x, b.y, b.w, 6, 3); g.fill();
   if (S.e.rows) { drawHero(p.hero, b.x + 40, b.y + b.h / 2 - 6, .8, 0, S.t); txt(fmtSc(S, p), b.x + 86, b.y + b.h / 2, 22, dk ? '#fff' : C.ink, 'left', FD); return; }
   drawHero(p.hero, b.x + 32, b.y + 30, .55, p.fin ? 1 : 0, S.t + p.i);
-  txt(p.bot ? tr('Бот', 'Bot') + ' ' + '★'.repeat(p.bot) : (p.nick ? p.nick : 'P' + (p.slot + 1)), b.x + 58, b.y + 30, 14, PC[p.slot], 'left', FT, 600);
+  if (p.bot) txt((p.nick || tr('Бот', 'Bot')) + ' ' + '★'.repeat(p.bot), b.x + 58, b.y + 30, 14, PC[p.slot], 'left', FT, 600); else drawNick(p, b.x + 58, b.y + 30, 14); playerMark(p.slot, b.x + 18, b.y + 14, 6);
   txt(fmtSc(S, p), b.x + b.w - 16, b.y + 30, 22, dk ? '#fff' : C.ink, 'right', FD);
 }
 function fmtSc(S, p) { return S.e.fmt ? S.e.fmt(S, p) : String(Math.round(p.sc)); }
@@ -1062,7 +1127,7 @@ ENG.rhythm = {
   updP(S, p, dt, k) {
     p.flash = p.flash.map(f => Math.max(0, f - dt * 4)); const keys = [k.lP, k.aP, k.rP];
     keys.forEach((pr, c) => { if (!pr) return; p.flash[c] = 1; let best = -1, bd = .16; S.notes.forEach((n, i) => { if (n.c === c && !p.hit.has(i) && Math.abs(n.t - S.t) < bd) { bd = Math.abs(n.t - S.t); best = i; } });
-      if (best >= 0) { p.hit.add(best); p.combo++; p.sc += bd < .06 ? 3 : 2; if (p.combo % 10 === 0) floatText('×' + p.combo, p.L.x + p.L.w / 2, p.L.y + p.L.h - 140, PC[p.slot]); } else { p.combo = 0; p.sc = Math.max(0, p.sc - 1); } });
+      if (best >= 0) { p.hit.add(best); p.combo++; p.maxc = Math.max(p.maxc || 0, p.combo); p.sc += bd < .06 ? 3 : 2; if (p.combo % 10 === 0) floatText('×' + p.combo, p.L.x + p.L.w / 2, p.L.y + p.L.h - 140, PC[p.slot]); } else { p.combo = 0; p.sc = Math.max(0, p.sc - 1); } });
     S.notes.forEach((n, i) => { if (!p.hit.has(i) && S.t - n.t > .2 && !n['m' + p.i]) { n['m' + p.i] = 1; p.combo = 0; } });
   },
   bot(S, p, sk) { const out = {}; S.notes.forEach((n, i) => { if (p.hit.has(i) || n['b' + p.i]) return; const dt = n.t - S.t; if (dt < .03 && dt > -.05) { n['b' + p.i] = 1; if (Math.random() < sk + .05) out[['l', 'a', 'r'][n.c]] = 1; } }); return out; },
@@ -1105,7 +1170,7 @@ ENG.risk = {
   updP(S, p, dt, k) {
     const c = S.g; if (p.fin) return; if (p.w > 0) { p.w -= dt; if (p.w <= 0) { p.r++; p.pot = 0; p.st = 'go'; if (p.r >= (c.rounds || 5)) p.fin = 1; } return; }
     if (k.aP) { const risk = Math.min(.85, Math.pow(p.pot / (c.cap || 30), 2) * .75 + .02); if (p.rng() < risk) { p.pot = 0; p.st = 'bust'; p.w = 1.1; SFX.hit(); burst(p.L.x + p.L.w / 2, p.L.y + p.L.h / 2, '#E5484D', 18); } else { p.pot += 1 + Math.floor(p.rng() * 4); SFX.tick(); } }
-    if ((k.rP || k.lP) && p.pot > 0) { p.sc += p.pot; p.st = 'bank'; p.w = .9; SFX.coin(); floatText('+' + p.pot, p.L.x + p.L.w / 2, p.L.y + 90, PC[p.slot]); }
+    if ((k.rP || k.lP) && p.pot > 0) { p.bestPot = Math.max(p.bestPot || 0, p.pot); p.sc += p.pot; p.st = 'bank'; p.w = .9; SFX.coin(); floatText('+' + p.pot, p.L.x + p.L.w / 2, p.L.y + 90, PC[p.slot]); }
   },
   bot(S, p, sk) { if (p.w > 0 || p.fin) return {}; if (!botEvery(p, .3)) return {}; const stop = (S.g.cap || 30) * (.25 + (p.bt.greed ?? (p.bt.greed = Math.random() * .3)) + (1 - sk) * .15); if (p.pot >= stop) { p.bt.greed = null; return { r: 1 }; } return { a: 1 }; },
   draw() {},
@@ -1128,7 +1193,7 @@ ENG.hilo = {
   upd() {},
   updP(S, p, dt, k) {
     if (p.w > 0) { p.w -= dt; return; } const a = S.seq[p.pos], b = S.seq[p.pos + 1]; let pickk = k.lP ? -1 : k.rP ? 1 : 0; if (!pickk) return;
-    const ok = b === a || (pickk > 0 ? b > a : b < a); p.pos++; p.ok = ok; p.w = .45; if (ok) { p.st++; p.sc += p.st; SFX.ok(); } else { p.st = 0; SFX.bad(); }
+    const ok = b === a || (pickk > 0 ? b > a : b < a); p.pos++; p.ok = ok; p.w = .45; if (ok) { p.st++; p.best = Math.max(p.best || 0, p.st); p.sc += p.st; SFX.ok(); } else { p.st = 0; SFX.bad(); }
   },
   bot(S, p, sk) { if (p.w > 0 || !botEvery(p, .6 - sk * .3)) return {}; const a = S.seq[p.pos], mid = ((S.g.max || 13) + 1) / 2, smart = a < mid ? 1 : -1; const v = Math.random() < sk ? smart : -smart; return v > 0 ? { r: 1 } : { l: 1 }; },
   draw() {},
@@ -1260,6 +1325,176 @@ G('st_books', 'stack', 'studio', ['Стопка книг', 'Book stack'], ['Ск
 G('st_stones', 'balance', 'studio', ['Камни на доске', 'Stone board'], ['Удержи доску с камнями и кристаллом. Ветер усиливается.', 'Keep the board with stones and a gem level. The wind picks up.'], { load: ['rock', 'gem', 'rock'], wind: .9, tray: '#2E333A', icons: ['rock', 'gem'] });
 // всего 60 (ещё 0 — проверка в тестах)
 
+// 1.1: профили, ники, значки, рамки, титулы, достижения, уровни, доступность
+'use strict';
+const NICK_COLS = ['#F2700C', '#2D6CDF', '#17A673', '#C2399B', '#8A4FE0', '#E5484D', '#B07D00', '#15171B'];
+// 20 значков рядом с ником (рисуются кодом)
+const BADGES = [
+  ['star', 'Звезда', 'Star'], ['crown', 'Корона', 'Crown'], ['bolt', 'Молния', 'Bolt'], ['heart', 'Сердце', 'Heart'], ['gem', 'Кристалл', 'Gem'],
+  ['flame', 'Огонь', 'Flame'], ['screw', 'Винт', 'Screw'], ['pancake', 'Блин', 'Pancake'], ['lock', 'Замок', 'Lock'], ['note', 'Нота', 'Note'],
+  ['leaf', 'Лист', 'Leaf'], ['planet', 'Планета', 'Planet'], ['coin', 'Монета', 'Coin'], ['key', 'Ключ', 'Key'], ['chip', 'Чип', 'Chip'],
+  ['cup', 'Кружка', 'Mug'], ['ball', 'Мяч', 'Ball'], ['snow', 'Снежинка', 'Snowflake'], ['eye', 'Глаз', 'Eye'], ['ufo', 'Тарелка', 'Saucer'],
+];
+IT.crown = (x, y, s = 1) => { g.save(); g.translate(x, y); g.scale(s, s); P([[-15, 10], [-15, -6], [-7, 2], [0, -12], [7, 2], [15, -6], [15, 10]], '#F2B705'); g.restore(); };
+IT.bolt = (x, y, s = 1) => { g.save(); g.translate(x, y); g.scale(s, s); P([[3, -16], [-9, 3], [0, 3], [-3, 16], [9, -3], [0, -3]], '#FFC93C'); g.restore(); };
+// рамки карточки игрока
+const FRAMES = [['none', 'Без рамки', 'None'], ['thin', 'Тонкая', 'Thin'], ['bold', 'Толстая', 'Bold'], ['dash', 'Пунктир', 'Dashed'], ['double', 'Двойная', 'Double'], ['gold', 'Золотая', 'Gold'], ['dots', 'Точки', 'Dots'], ['neon', 'Сияние', 'Glow']];
+function drawFrame(kind, x, y, w, h, r, col) {
+  if (!kind || kind === 'none') return; g.save();
+  if (kind === 'thin') box(x, y, w, h, r, null, col, 2);
+  if (kind === 'bold') box(x, y, w, h, r, null, col, 5);
+  if (kind === 'dash') { g.setLineDash([10, 7]); box(x, y, w, h, r, null, col, 3); }
+  if (kind === 'double') { box(x, y, w, h, r, null, col, 2); box(x + 5, y + 5, w - 10, h - 10, r - 4, null, col, 2); }
+  if (kind === 'gold') box(x, y, w, h, r, null, '#E5A800', 4);
+  if (kind === 'dots') { g.setLineDash([2, 8]); g.lineCap = 'round'; box(x, y, w, h, r, null, col, 4); }
+  if (kind === 'neon') { g.shadowColor = col; g.shadowBlur = 12; box(x, y, w, h, r, null, col, 3); }
+  g.restore();
+}
+// фильтр грубых слов: корни заменяются звёздочками
+const BADW = ['хуй', 'хуе', 'хуё', 'пизд', 'ебат', 'ебан', 'ебал', 'ёба', 'еба', 'бля', 'сука', 'мудак', 'пидор', 'пидар', 'гандон', 'шлюх', 'залуп', 'дроч', 'fuck', 'shit', 'bitch', 'cunt', 'dick', 'nigg', 'fag'];
+function cleanNick(s) {
+  let n = String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14);
+  const low = n.toLowerCase().replace(/ё/g, 'е');
+  for (const w of BADW) { const ww = w.replace(/ё/g, 'е'); let i = low.indexOf(ww); while (i >= 0) { n = n.slice(0, i) + '*'.repeat(ww.length) + n.slice(i + ww.length); i = low.indexOf(ww, i + 1); } }
+  return n;
+}
+
+// ---------- профили ----------
+const PROF_DEF = (nick, hero) => ({ nick: nick || '', hero: hero || 0, col: 0, badge: -1, frame: 'none', title: '', xp: 0, lvl: 1, st: { parties: 0, wins: 0, games: 0, gwins: 0 }, fav: {} });
+function profInit() {
+  if (!Array.isArray(SV.profiles) || !SV.profiles.length) { SV.profiles = [Object.assign(PROF_DEF(SV.nicks && SV.nicks[0], SV.hero), { xp: SV.xp || 0 })]; SV.cur = 0; }
+  SV.profiles.forEach(p => { const d = PROF_DEF(); for (const k in d) if (p[k] == null) p[k] = d[k]; });
+  if (SV.cur == null || !SV.profiles[SV.cur]) SV.cur = 0;
+  SV.slotProf = SV.slotProf || [SV.cur, -1, -1, -1]; SV.botNicks = SV.botNicks || ['', '', '', ''];
+  SV.ach = SV.ach || {}; SV.cnt = SV.cnt || {}; SV.titles = SV.titles || []; SV.frames = SV.frames || ['none', 'thin']; SV.badges = SV.badges || [0, 1, 2, 3];
+  SV.keys = SV.keys || null; SV.pads = SV.pads || [-1, -1, -1, -1];
+  if (SV.keys) SV.keys.forEach((k, i) => { if (k && KEYS[i]) Object.assign(KEYS[i], k); });
+}
+const curProf = () => SV.profiles[SV.cur];
+function slotProfile(slot) { const i = SV.slotProf[slot]; return i >= 0 ? SV.profiles[i] : null; }
+function levelOf(xp) { let l = 1, need = 100; while (xp >= need && l < 100) { xp -= need; l++; need = 100 + l * 20; } return { l, xp, need }; }
+level = () => levelOf(curProf().xp); // переопределяет общий уровень на уровень профиля
+// награды уровней: каждые 5 уровней что-то новое
+const LVL_REW = {};
+[5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100].forEach((l, i) => {
+  LVL_REW[l] = i % 3 === 0 ? { t: 'badge', v: 4 + Math.floor(i / 3) * 2 } : i % 3 === 1 ? { t: 'frame', v: FRAMES[Math.min(7, 2 + Math.floor(i / 3))][0] } : { t: 'title', v: ['Новичок вечеринок', 'Завсегдатай', 'Душа компании', 'Мастер доски', 'Ветеран', 'Легенда вечеринок', 'Хозяин стола'][Math.floor(i / 3)] };
+});
+function addXP(prof, n) {
+  if (!prof) return; const before = levelOf(prof.xp).l; prof.xp += n; const after = levelOf(prof.xp).l; prof.lvl = after;
+  for (let l = before + 1; l <= after; l++) {
+    SV.coins += 5; let extra = '';
+    const r = LVL_REW[l]; if (r) { if (r.t === 'badge') { [r.v, r.v + 1].forEach(b => { if (b < BADGES.length && !SV.badges.includes(b)) SV.badges.push(b); }); extra = tr(' · новые значки', ' · new badges'); } if (r.t === 'frame' && !SV.frames.includes(r.v)) { SV.frames.push(r.v); extra = tr(' · новая рамка', ' · new frame'); } if (r.t === 'title' && !SV.titles.includes(r.v)) { SV.titles.push(r.v); extra = tr(' · титул «', ' · title “') + r.v + tr('»', '”'); } }
+    toast(tr('Уровень ', 'Level ') + l + (prof.nick ? ' · ' + prof.nick : ''), '+5 ' + tr('монет', 'coins') + extra);
+  }
+  ACH.check();
+}
+
+// ---------- тосты (уведомления) ----------
+function toast(title, sub) {
+  let box2 = document.getElementById('toasts'); if (!box2) { box2 = document.createElement('div'); box2.id = 'toasts'; box2.setAttribute('aria-live', 'polite'); document.body.append(box2); }
+  const d = document.createElement('div'); d.className = 'toast'; const b = document.createElement('b'); b.textContent = title; d.append(b); if (sub) { const s = document.createElement('span'); s.textContent = sub; d.append(s); }
+  box2.append(d); setTimeout(() => d.classList.add('out'), 3600); setTimeout(() => d.remove(), 4100);
+}
+
+// ---------- достижения: 80, часть скрытых ----------
+const cnt = (k, v = 1) => { SV.cnt[k] = (SV.cnt[k] || 0) + v; };
+const C_ = k => SV.cnt[k] || 0;
+const ACHS = [];
+const A = (id, n, d, test, o) => ACHS.push(Object.assign({ id, n, d, test }, o || {}));
+[[1, 'Первая вечеринка', 'First party'], [5, 'Тусовщик', 'Party-goer'], [10, 'Без вечеринки ни дня', 'Party every day'], [25, 'Хозяин вечеринок', 'Party host'], [50, 'Полсотни вечеринок', 'Fifty parties']].forEach(([v, r, e], i) => A('pt' + v, [r, e], ['Сыграть вечеринок: ' + v, 'Play parties: ' + v], () => C_('parties') >= v));
+[[1, 'Первая победа', 'First win'], [5, 'Пять звёздных вечеров', 'Five wins'], [10, 'Чемпион стола', 'Table champion'], [25, 'Непобедимый', 'Unbeatable']].forEach(([v, r, e]) => A('pw' + v, [r, e], ['Выиграть вечеринок: ' + v, 'Win parties: ' + v], () => C_('pwins') >= v, v === 10 ? { title: 'Чемпион стола' } : {}));
+[[3, 'Звездочёт'], [5, 'Созвездие'], [8, 'Галактика']].forEach(([v, r]) => A('ps' + v, [r, r], ['Собрать звёзд за одну вечеринку: ' + v, 'Stars in one party: ' + v], () => C_('maxStars') >= v, v === 8 ? { title: 'Звездочёт' } : {}));
+[[50, 'Кошелёк'], [100, 'Копилка'], [200, 'Сейф']].forEach(([v, r]) => A('pc' + v, [r, r], ['Монет в конце вечеринки: ' + v, 'Coins at party end: ' + v], () => C_('maxCoins') >= v));
+[[1, 'Первая звезда'], [10, 'Коллекционер звёзд'], [50, 'Звёздный магнат']].forEach(([v, r]) => A('bs' + v, [r, r], ['Купить звёзд всего: ' + v, 'Buy stars in total: ' + v], () => C_('starsBought') >= v));
+A('it10', ['Изобретатель', 'Inventor'], ['Использовать 10 предметов', 'Use 10 items'], () => C_('items') >= 10);
+A('it50', ['Кладовщик', 'Quartermaster'], ['Использовать 50 предметов', 'Use 50 items'], () => C_('items') >= 50, { title: 'Кладовщик' });
+A('du1', ['Дуэлянт', 'Duellist'], ['Выиграть дуэль', 'Win a duel'], () => C_('duelWins') >= 1);
+A('du10', ['Мастер дуэлей', 'Duel master'], ['Выиграть 10 дуэлей', 'Win 10 duels'], () => C_('duelWins') >= 10, { title: 'Мастер дуэлей' });
+A('tm1', ['Командный игрок', 'Team player'], ['Выиграть мини-игру 2 на 2', 'Win a 2v2 mini-game'], () => C_('teamWins') >= 1);
+A('bon', ['Бонусная звезда', 'Bonus star'], ['Получить бонусную звезду', 'Get a bonus star'], () => C_('bonus') >= 1);
+A('red20', ['Красная полоса', 'Red streak'], ['Встать на красную клетку 20 раз', 'Land on red 20 times'], () => C_('reds') >= 20, { hidden: 1 });
+[[10, 'Разминка'], [50, 'В ритме'], [100, 'Сотня'], [250, 'Марафонец'], [500, 'Неутомимый']].forEach(([v, r]) => A('mg' + v, [r, r], ['Сыграть мини-игр: ' + v, 'Play mini-games: ' + v], () => C_('games') >= v));
+[[10, 'Ловкие руки'], [50, 'Быстрые пальцы'], [100, 'Король мини-игр']].forEach(([v, r]) => A('mw' + v, [r, r], ['Выиграть мини-игр: ' + v, 'Win mini-games: ' + v], () => C_('gwins') >= v, v === 100 ? { title: 'Король мини-игр' } : {}));
+Object.keys(WORLDS).forEach(w => A('w_' + w, ['Мир: ' + WORLDS[w].n[0], 'World: ' + WORLDS[w].n[1]], ['Сыграть все игры мира ' + WORLDS[w].n[0], 'Play every game of ' + WORLDS[w].n[1]], () => GAMES.filter(g2 => g2.world === w).every(g2 => SV.played[g2.id])));
+A('all', ['Всё перепробовал', 'Tried everything'], ['Сыграть каждую мини-игру', 'Play every mini-game'], () => GAMES.every(g2 => SV.played[g2.id]), { title: 'Знаток' });
+const medN = m => Object.values(SV.med).filter(v => v >= m).length;
+[[1, 1, 'Бронза'], [1, 10, 'Бронзовая полка'], [1, 30, 'Бронзовый век'], [2, 1, 'Серебро'], [2, 10, 'Серебряная полка'], [2, 30, 'Серебряный век'], [3, 1, 'Золото'], [3, 10, 'Золотая полка'], [3, 30, 'Золотой век'], [3, 60, 'Всё в золоте']].forEach(([m, v, r]) => A('md' + m + '_' + v, [r, r], [['', 'Бронза', 'Серебро', 'Золото'][m] + ' в аркаде: ' + v + ' игр', ['', 'Bronze', 'Silver', 'Gold'][m] + ' in arcade: ' + v], () => medN(m) >= v, v === 60 ? { title: 'Золотые руки' } : {}));
+A('ar10', ['Завсегдатай аркады', 'Arcade regular'], ['Сыграть в аркаде 10 раз', 'Play arcade 10 times'], () => C_('arcade') >= 10);
+A('ar50', ['Житель аркады', 'Arcade resident'], ['Сыграть в аркаде 50 раз', 'Play arcade 50 times'], () => C_('arcade') >= 50);
+// особые (часть скрытые): проверяются по итогам мини-игры
+const SP = [
+  ['p_unscrew', 'Шустрая отвёртка', 'Открутить винт быстрее 6 секунд', p => p.fin && p.ft < 6],
+  ['c_burger', 'Небоскрёб', 'Бургер-башня из 25 слоёв', p => p.sc >= 25],
+  ['s_trace', 'Последний сигнал', 'Остаться последним в «Трассировке»', (p, S) => !p.out && S.n > 1],
+  ['c_chop', 'Комбо-шеф', 'Серия 30 в «Нарезке в ритм»', p => p.combo >= 30 || p.maxc >= 30],
+  ['h_cards', 'Чтец карт', 'Серия 8 в «Картах»', p => p.best >= 8],
+  ['p_overclock', 'Разгон без страха', 'Забрать 25 очков за раз в «Разгоне»', p => p.bestPot >= 25],
+  ['s_lock', 'Медвежатник', 'Вскрыть 5 замков подряд', p => p.locks >= 5],
+  ['h_keeper', 'Стена', 'Не пропустить ни одного мяча в «Вратарях»', (p, S) => p.lives === (S.g.lives || 5)],
+  ['p_short', 'Изолятор', 'Пережить «Короткое замыкание» до конца', p => !p.out],
+  ['c_soup', 'Полная кастрюля', 'Поймать 30 продуктов', p => p.sc >= 30],
+];
+SP.forEach(([gid, n, d, f], i) => A('sp_' + gid, [n, n], [d, d], () => !!SV.ach['sp_' + gid], { hidden: i % 2, game: gid, fn: f }));
+[[5, 'Пятый уровень'], [10, 'Десятый уровень'], [25, 'Четверть пути'], [50, 'Половина пути'], [100, 'Сотый уровень']].forEach(([v, r]) => A('lv' + v, [r, r], ['Достичь уровня ' + v, 'Reach level ' + v], () => SV.profiles.some(p => levelOf(p.xp).l >= v), v === 100 ? { title: 'Сотня' } : {}));
+A('h1', ['Новое лицо', 'New face'], ['Открыть героя', 'Unlock a hero'], () => SV.heroes.length > 6);
+A('h12', ['Вся компания', 'Whole crew'], ['Открыть всех героев', 'Unlock every hero'], () => SV.heroes.length >= HEROES.length);
+A('nk', ['Меня зовут…', 'My name is…'], ['Задать себе ник', 'Set a nickname'], () => SV.profiles.some(p => p.nick));
+A('pr3', ['Семейный компьютер', 'Family computer'], ['Создать 3 профиля', 'Create 3 profiles'], () => SV.profiles.length >= 3);
+A('col', ['Свой цвет', 'My colour'], ['Сменить цвет ника', 'Change the nickname colour'], () => SV.profiles.some(p => p.col));
+A('bdg', ['Со значком', 'Badge on'], ['Поставить значок у ника', 'Put a badge by your nickname'], () => SV.profiles.some(p => p.badge >= 0));
+A('night', ['Полуночник', 'Night owl'], ['Сыграть вечеринку между полуночью и пятью утра', 'Play a party between midnight and 5 am'], () => C_('night') >= 1, { hidden: 1 });
+A('four', ['Полный стол', 'Full table'], ['Вечеринка вчетвером без ботов', 'A party with four humans'], () => C_('four') >= 1, { hidden: 1 });
+A('lose5', ['Не мой день', 'Not my day'], ['Проиграть 5 вечеринок подряд', 'Lose 5 parties in a row'], () => C_('loseRow') >= 5, { hidden: 1 });
+A('zero', ['Пустые карманы', 'Empty pockets'], ['Закончить вечеринку с нулём монет', 'End a party with zero coins'], () => C_('zeroEnd') >= 1, { hidden: 1 });
+A('nostar', ['Победа без звёзд', 'Starless win'], ['Победить, не купив ни одной звезды', 'Win without buying a star'], () => C_('starlessWin') >= 1, { hidden: 1 });
+A('pause', ['Минутку…', 'One moment…'], ['Поставить паузу 10 раз', 'Pause 10 times'], () => C_('pauses') >= 10, { hidden: 1 });
+A('lang', ['Полиглот', 'Polyglot'], ['Сменить язык игры', 'Switch the game language'], () => C_('lang') >= 1, { hidden: 1 });
+const ACH = {
+  check() { for (const a of ACHS) if (!SV.ach[a.id] && a.test()) this.give(a); },
+  give(a) { SV.ach[a.id] = Date.now(); if (a.title && !SV.titles.includes(a.title)) SV.titles.push(a.title); save(); toast(tr('Достижение: ', 'Achievement: ') + tr(a.n[0], a.n[1]), tr(a.d[0], a.d[1]) + (a.title ? tr(' · титул «', ' · title “') + a.title + tr('»', '”') : '')); SFX.star(); },
+  // итог мини-игры: счётчики, особые достижения, опыт профилей
+  mini(S) {
+    const humans = S.pl.filter(p => !p.bot); if (!humans.length) return;
+    cnt('games');
+    humans.forEach(p => { const pr = slotProfile(p.slot); const r = S.res && S.res[p.i]; if (r && r.place === 1) { cnt('gwins'); if (S.opt.teams) cnt('teamWins'); if (pr) pr.st.gwins++; } if (pr) { pr.st.games++; pr.fav[S.g.id] = (pr.fav[S.g.id] || 0) + 1; addXP(pr, 10 + (r && r.place === 1 ? 10 : 0)); }
+      for (const a of ACHS) if (a.game === S.g.id && !SV.ach[a.id]) { try { if (a.fn(p, S)) this.give(a); } catch (e) {} } });
+    if (S.opt.arcade) cnt('arcade'); this.check(); save();
+  },
+  party(P) {
+    const humans = P.pl.filter(p => !p.bot); if (!humans.length) return; const w = P.ord[0];
+    cnt('parties'); const won = humans.includes(w); if (won) { cnt('pwins'); SV.cnt.loseRow = 0; if (!w.bought) cnt('starlessWin'); } else cnt('loseRow');
+    humans.forEach(p => { SV.cnt.maxStars = Math.max(C_('maxStars'), p.stars); SV.cnt.maxCoins = Math.max(C_('maxCoins'), p.coins); if (p.coins === 0) cnt('zeroEnd'); cnt('reds', p.reds); cnt('items', p.used); if (p.bonusGot) cnt('bonus');
+      const pr = slotProfile(p.slot); if (pr) { pr.st.parties++; if (p === w) pr.st.wins++; addXP(pr, 80 + P.max * 4 + (p === w ? 60 : 0)); } });
+    const h = new Date().getHours(); if (h < 5) cnt('night'); if (humans.length === 4) cnt('four');
+    this.check(); save();
+  },
+};
+
+// ---------- голос ведущего ----------
+function speak(s) {
+  if (!SV.set.voice || !window.speechSynthesis) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(s); u.lang = LANG === 'en' ? 'en-US' : 'ru-RU'; u.rate = 1.05; u.volume = Math.min(1, SV.set.vol + .2); speechSynthesis.speak(u); } catch (e) {}
+}
+
+// ---------- значок и ник на холсте ----------
+function drawNick(p, x, y, size, al) {
+  const pr = !p.bot ? slotProfile(p.slot) : null; const name = pname(p); const col = pr ? NICK_COLS[pr.col] : C.ink2;
+  g.font = `600 ${size}px ${FT}`; const w = g.measureText(name).width; const bw = pr && pr.badge >= 0 ? size + 4 : 0;
+  let x0 = al === 'center' ? x - (w + bw) / 2 : x;
+  if (bw) { const k = BADGES[pr.badge][0]; IT[k] && IT[k](x0 + size / 2, y, size / 34); x0 += bw; }
+  txt(name, x0, y, size, col, 'left', FT, 600); return w + bw;
+}
+
+// ---------- режим для дальтоников: фигуры игроков ----------
+const PSHAPE = ['●', '■', '▲', '◆'];
+function playerMark(slot, x, y, r) {
+  if (!SV.set.cb) return; g.save(); g.fillStyle = '#fff'; g.strokeStyle = C.ink; g.lineWidth = 1.5; g.beginPath();
+  if (slot === 0) g.arc(x, y, r, 0, 7); if (slot === 1) g.rect(x - r, y - r, 2 * r, 2 * r);
+  if (slot === 2) { g.moveTo(x, y - r); g.lineTo(x + r, y + r); g.lineTo(x - r, y + r); g.closePath(); }
+  if (slot === 3) { g.moveTo(x, y - r * 1.2); g.lineTo(x + r, y); g.lineTo(x, y + r * 1.2); g.lineTo(x - r, y); g.closePath(); }
+  g.fill(); g.stroke(); g.restore();
+}
+
 // Режим «Вечеринка»: доска, кубик, звёзды, магазин, предметы, дуэли, финал
 'use strict';
 const BOARDS = [
@@ -1337,7 +1572,7 @@ function partyUpdate(dt) {
     case 'rolled': if (P.t > .9) go('move'); break;
     case 'move': if (P.t > .2) { P.t = 0; stepMove(p); } break;
     case 'fork': { if (k.lP || k.rP) { P.fsel ^= 1; SFX.tick(); } if (A) { p.forkTo = P.nodes[p.node].next[P.fsel]; go('move'); } break; }
-    case 'buyStar': { if (k.lP || k.rP) { P.bsel ^= 1; SFX.tick(); } if (A) { if (P.bsel === 0 && p.coins >= 20) { p.coins -= 20; p.stars++; SFX.star(); burst(P.nodes[p.node].x, P.nodes[p.node].y, '#F2700C', 40, 300); say(HOST.star[0]); moveStar(); } go(P.steps > 0 ? 'move' : 'land'); } break; }
+    case 'buyStar': { if (k.lP || k.rP) { P.bsel ^= 1; SFX.tick(); } if (A) { if (P.bsel === 0 && p.coins >= 20) { p.coins -= 20; p.stars++; p.bought = (p.bought || 0) + 1; if (!p.bot) cnt('starsBought'); SFX.star(); burst(P.nodes[p.node].x, P.nodes[p.node].y, '#F2700C', 40, 300); say(HOST.star[0]); moveStar(); } go(P.steps > 0 ? 'move' : 'land'); } break; }
     case 'land': if (P.t > .35) { landOn(p); } break;
     case 'shop': { const n = P.offer.length + 1; if (k.lP) { P.sel = (P.sel + n - 1) % n; SFX.tick(); } if (k.rP) { P.sel = (P.sel + 1) % n; SFX.tick(); }
       if (A) { if (P.sel < P.offer.length) { const it = P.offer[P.sel]; if (p.coins >= it.cost && p.items.length < 3) { p.coins -= it.cost; p.items.push(it.id); SFX.coin(); } else { SFX.bad(); break; } } nextTurn(); } break; }
@@ -1434,7 +1669,7 @@ function startDuel(p, o) {
   const P = PT, gm = pickGame(2); APP.scene = 'mini';
   startMini(gm, [p, o].map(q => ({ slot: q.slot, hero: q.hero, bot: q.bot, nick: q.nick })), { onEnd: res => {
     APP.scene = 'party'; const w = res[0].place < res[1].place ? p : res[1].place < res[0].place ? o : null;
-    if (w) { const l = w === p ? o : p; const v = Math.min(10, l.coins); l.coins -= v; w.coins += v; say([`Дуэль: ${pname(w)} забирает ${v} монет.`, `Duel: ${pname(w)} takes ${v} coins.`]); } else say(['Дуэль вничью.', 'The duel is a draw.']);
+    if (w && !w.bot) cnt('duelWins'); if (w) { const l = w === p ? o : p; const v = Math.min(10, l.coins); l.coins -= v; w.coins += v; say([`Дуэль: ${pname(w)} забирает ${v} монет.`, `Duel: ${pname(w)} takes ${v} coins.`]); } else say(['Дуэль вничью.', 'The duel is a draw.']);
     P.wt = 1.6; P.after = null; go('wait');
   } });
 }
@@ -1447,13 +1682,13 @@ function startBonus() {
     ['used', ['Изобретатель', 'Inventor'], ['использовал больше предметов', 'used the most items']],
     ['events', ['Любопытный', 'Curious'], ['чаще попадал на события', 'hit the most events']],
   ];
-  P.bonus = shuffle(kinds).slice(0, 3).map(k => { const mx = Math.max(...P.pl.map(p => p[k[0]])); const w = P.pl.filter(p => p[k[0]] === mx && mx > 0); w.forEach(p => p.stars++); return { k, w }; });
+  P.bonus = shuffle(kinds).slice(0, 3).map(k => { const mx = Math.max(...P.pl.map(p => p[k[0]])); const w = P.pl.filter(p => p[k[0]] === mx && mx > 0); w.forEach(p => { p.stars++; p.bonusGot = 1; }); return { k, w }; });
   P.bi = 0; go('bonus'); SFX.star();
 }
 function partyFinish() {
   const P = PT, ord = [...P.pl].sort((a, b) => b.stars - a.stars || b.coins - a.coins);
   const human = P.pl.filter(p => !p.bot); SV.stats.parties++; if (human.includes(ord[0])) SV.stats.wins++;
-  SV.coins += 10 + human.reduce((a, p) => a + Math.floor(p.coins / 4), 0); SV.xp += 120 + P.max * 5; save(); return ord;
+  SV.coins += 10 + human.reduce((a, p) => a + Math.floor(p.coins / 4), 0); P.ord = ord; ACH.party(P); save(); return ord;
 }
 
 // ---------- рисование ----------
@@ -1472,23 +1707,25 @@ function partyDraw() {
   const TC = { blue: '#2D6CDF', red: '#E5484D', event: '#8A4FE0', item: '#17A673', shop: '#FFC93C', duel: '#15171B', star: '#F2700C', mini: '#C2399B' };
   P.nodes.forEach((n, i) => {
     const r = n.t === 'star' ? 24 : 15; circ(n.x, n.y + 3, r, 'rgba(21,23,27,.15)'); circ(n.x, n.y, r, TC[n.t], '#fff', 3);
-    const ic = { event: '?', item: '+', duel: '⚔', shop: '$', mini: '★' }[n.t]; if (ic) txt(ic, n.x, n.y + 1, 14, n.t === 'shop' ? C.ink : '#fff', 'center', FD);
+    const ic = Object.assign({ event: '?', item: '+', duel: '⚔', shop: '$', mini: '★' }, SV.set.cb ? { blue: '+', red: '−' } : {})[n.t]; if (ic) txt(ic, n.x, n.y + 1, 14, n.t === 'shop' ? C.ink : '#fff', 'center', FD);
     if (n.t === 'star') { starW(n.x, n.y, 13); if (!SV.set.calm) { g.globalAlpha = .3 + .2 * Math.sin(P.t * 4); circ(n.x, n.y, 30 + 4 * Math.sin(P.t * 4), null, '#F2700C', 3); g.globalAlpha = 1; } }
     if (n.fork && P.st === 'fork' && curP().node === i) { n.next.forEach((j, k) => { const m = P.nodes[j]; const sel = k === P.fsel; circ(m.x, m.y, 22, null, sel ? PC[curP().slot] : C.soft, sel ? 5 : 2); }); }
   });
   // фишки
   const ord = [...P.pl].sort((a, b) => a.oy - b.oy);
-  for (const p of ord) { const me = p === curP(); if (me && !SV.set.calm) circ(p.ox, p.oy + 2, 26 + Math.sin(P.t * 6) * 3, null, PC[p.slot], 3); drawHero(p.hero, p.ox, p.oy - 22, .7, 0, P.t + p.i); circ(p.ox, p.oy + 6, 6, PC[p.slot], '#fff', 2); }
+  for (const p of ord) { const me = p === curP(); if (me && !SV.set.calm) circ(p.ox, p.oy + 2, 26 + Math.sin(P.t * 6) * 3, null, PC[p.slot], 3); drawHero(p.hero, p.ox, p.oy - 22, .7, 0, P.t + p.i); circ(p.ox, p.oy + 6, 6, PC[p.slot], '#fff', 2); playerMark(p.slot, p.ox, p.oy + 6, 5); }
+  for (const p of ord) { g.globalAlpha = .92; g.font = `600 12px ${FT}`; const nw = g.measureText(pname(p)).width + 14; box(p.ox - nw / 2, p.oy - 66, nw, 20, 10, '#fff'); g.globalAlpha = 1; txt(pname(p), p.ox, p.oy - 56, 12, PC[p.slot], 'center', FT, 600); }
   partyHud(); fxDraw(); partyPanels();
 }
 function partyHud() {
   const P = PT; const pos = [[16, 16], [W - 276, 16], [16, H - 92], [W - 276, H - 92]];
   P.pl.forEach((p, i) => { const [x, y] = pos[i], me = p === curP();
-    box(x, y, 260, 76, 20, me ? '#fff' : 'rgba(245,246,247,.92)', me ? PC[p.slot] : null, 3); drawHero(p.hero, x + 38, y + 38, .62, 0, P.t + i);
-    txt(pname(p), x + 72, y + 22, 14, C.ink2, 'left', FT, 600);
+    box(x, y, 260, 76, 20, me ? '#fff' : 'rgba(245,246,247,.92)', me ? PC[p.slot] : null, 3); const pf = !p.bot && slotProfile(p.slot); if (pf) drawFrame(pf.frame, x + 3, y + 3, 254, 70, 17, NICK_COLS[pf.col]); drawHero(p.hero, x + 38, y + 38, .62, 0, P.t + i); playerMark(p.slot, x + 16, y + 14, 6);
+    if (p.bot) txt(pname(p), x + 72, y + 22, 14, C.ink2, 'left', FT, 600); else drawNick(p, x + 72, y + 22, 14);
     IT.star(x + 84, y + 50, .7); txt(p.stars, x + 100, y + 51, 20, C.ink, 'left', FD); IT.coin(x + 150, y + 50, .6); txt(p.coins, x + 164, y + 51, 20, C.ink, 'left', FD);
     p.items.forEach((id, k) => { const it = ITEMS.find(z => z.id === id); box(x + 212 - k * 0, y + 8 + k * 21, 38, 19, 9, '#ECEEF0'); IT[it.icon](x + 231, y + 17.5 + k * 21, .4); });
-    g.font = `600 14px ${FT}`; const nw = g.measureText(pname(p)).width; txt(p.bot ? tr('бот', 'bot') + ' ' + p.bot : 'P' + (p.slot + 1), x + 78 + nw, y + 22, 11, p.bot ? C.soft : PC[p.slot], 'left', FT, 600);
+    if (pf && pf.title) txt('«' + pf.title + '»', x + 130, i < 2 ? y + 90 : y - 10, 12, C.ink2, 'center', FT, 600);
+    g.font = `600 ${SV.set.big ? 17 : 14}px ${FT}`; const nw = g.measureText(pname(p)).width + (pf && pf.badge >= 0 ? (SV.set.big ? 21 : 18) : 0); txt(p.bot ? tr('бот', 'bot') + ' ' + p.bot : 'P' + (p.slot + 1), x + 78 + nw, y + 22, 11, p.bot ? C.soft : PC[p.slot], 'left', FT, 600);
   });
   // ход
   box(W / 2 - 120, 14, 240, 40, 20, finale() ? C.hot : C.ink); txt(tr('Ход ', 'Turn ') + Math.min(P.turn, P.max) + ' / ' + P.max, W / 2, 34, 16, '#fff', 'center', FD);
@@ -1496,11 +1733,11 @@ function partyHud() {
 function panel(x, y, w, h) { box(x, y, w, h, 24, '#fff'); }
 function partyPanels() {
   const P = PT, p = curP(), cx = W / 2;
-  if (P.msg && P.msg.t < 4.5) { const a = Math.min(1, P.msg.t * 4, (4.5 - P.msg.t) * 3); g.globalAlpha = a; box(cx - 330, 66, 660, 56, 28, C.ink); drawHero(10, cx - 296, 92, .5, 1, P.t); wrapText(P.msg.s, cx - 262, 94, 570, 16, '#fff', 20); g.globalAlpha = 1; }
+  if (P.msg && P.msg.t < 4.5) { const a = Math.min(1, P.msg.t * 4, (4.5 - P.msg.t) * 3); g.globalAlpha = a; const bg = SV.set.big; box(cx - 330, 66, 660, bg ? 74 : 56, 28, C.ink); drawHero(10, cx - 296, bg ? 100 : 92, .5, 1, P.t); wrapText(P.msg.s, cx - 262, bg ? 90 : 94, 570, 16, '#fff', 20); g.globalAlpha = 1; }
   if (P.st === 'intro') { panel(cx - 300, 240, 600, 200); txt(tr(P.def.n[0], P.def.n[1]), cx, 300, 40, C.ink, 'center', FD); txt(P.max + tr(' ходов · звезда стоит 20 монет', ' turns · a star costs 20 coins'), cx, 352, 18, C.ink2, 'center', FT, 500); txt(tr('Нажми действие, чтобы начать', 'Press action to start'), cx, 396, 15, C.soft, 'center', FT, 500); }
   if (!p) return;
   const name = pname(p);
-  if (P.st === 'turn') { const a = ease(Math.min(1, P.t * 3)); box(cx - 200, 300 - (1 - a) * 30, 400, 90, 26, PC[p.slot]); txt(tr('Ходит ', '') + name + tr('', '’s turn'), cx, 345 - (1 - a) * 30, 28, '#fff', 'center', FD); }
+  if (P.st === 'turn') { if (P.spoke !== P.turn * 10 + P.cur) { P.spoke = P.turn * 10 + P.cur; speak(tr('Ходит ', '') + name + tr('', '’s turn')); } const a = ease(Math.min(1, P.t * 3)); box(cx - 200, 300 - (1 - a) * 30, 400, 90, 26, PC[p.slot]); txt(tr('Ходит ', '') + name + tr('', '’s turn'), cx, 345 - (1 - a) * 30, 28, '#fff', 'center', FD); }
   if (P.st === 'itemMenu') { const opts = [{ n: [tr('Бросить кубик', 'Roll the die'), ''], icon: 'box' }, ...p.items.map(id => { const it = ITEMS.find(z => z.id === id); return { n: [tr(it.n[0], it.n[1]), tr(it.d[0], it.d[1])], icon: it.icon }; })];
     panel(cx - 360, 250, 720, 220); txt(name + tr(': бросить или взять предмет?', ': roll or use an item?'), cx, 286, 20, C.ink, 'center', FD);
     opts.forEach((o, i) => { const x = cx - (opts.length * 170) / 2 + i * 170 + 5, sel = i === P.sel; box(x, 316, 160, 130, 18, sel ? PC[p.slot] : '#ECEEF0'); IT[o.icon](x + 80, 356, 1.1); txt(o.n[0], x + 80, 396, 14, sel ? '#fff' : C.ink, 'center', FT, 600); if (o.n[1]) wrapText(o.n[1], x + 80, 418, 140, 11, sel ? '#fff' : C.soft, 14, 'center'); }); }
@@ -1542,26 +1779,6 @@ function screen(html, after) {
 }
 APP.goMenu = function () { APP.scene = 'menu'; MG = null; PT = null; soloInput = false; document.body.classList.remove('play'); document.getElementById('pause').style.display = 'none'; showMain(); };
 function hidePlay() { $ui().innerHTML = ''; document.body.classList.add('play'); document.getElementById('pause').style.display = 'block'; }
-function statPills() { const lv = level(); return `<div class="stat"><span class="pill">${tr('Уровень', 'Level')} <b>${lv.l}</b></span><span class="pill">${tr('Монеты', 'Coins')} <b>${SV.coins}</b></span></div>`; }
-
-function showMain() {
-  APP.screen = 'main';
-  screen(`<div class="wall">party</div><div class="logo"><i></i>miron1126</div>${statPills()}
-  <h1>Miron1126<br>Party</h1><p class="lead">${tr('Вечеринка на 1–4 игроков за одной клавиатурой: доска, кубик, звёзды и 60 мини-игр.', 'A party for 1–4 players on one keyboard: a board, dice, stars and 60 mini-games.')}</p>
-  <div class="menu">
-    <button class="big main" id="m-party" autofocus>${tr('Вечеринка', 'Party')} <small>${tr('доска и мини-игры', 'board + mini-games')}</small></button>
-    <button class="big" id="m-arc">${tr('Мини-аркада', 'Mini arcade')} <small>${tr('рекорды и медали', 'records & medals')}</small></button>
-    <button class="big" id="m-free">${tr('Свободная игра', 'Free play')} <small>${GAMES.length} ${tr('мини-игр', 'games')}</small></button>
-    <div style="display:flex;gap:10px"><button class="big" id="m-hero" style="flex:1">${tr('Герои', 'Heroes')}</button><button class="big" id="m-set" style="flex:1">${tr('Настройки', 'Settings')}</button></div>
-  </div>`, r => {
-    r.querySelector('#m-party').onclick = () => { SFX.ok(); showSetup(); };
-    r.querySelector('#m-arc').onclick = () => { SFX.ok(); showGrid('arcade'); };
-    r.querySelector('#m-free').onclick = () => { SFX.ok(); showGrid('free'); };
-    r.querySelector('#m-hero').onclick = () => { SFX.ok(); showHeroes(); };
-    r.querySelector('#m-set').onclick = () => { SFX.ok(); showSettings(); };
-  });
-}
-
 // ---------- настройка вечеринки ----------
 function showSetup() {
   APP.screen = 'setup';
@@ -1578,19 +1795,32 @@ function showSetup() {
         d.innerHTML = `<span class="lbl">${human ? 'P' + (i + 1) + ' · ' + KEYS[i].name : tr('Бот', 'Bot')}</span>`;
         const row = document.createElement('div'); row.className = 'row';
         const pv = document.createElement('button'), nx = document.createElement('button'); pv.className = nx.className = 'sq'; pv.textContent = '‹'; nx.textContent = '›'; pv.setAttribute('aria-label', tr('Предыдущий герой', 'Previous hero')); nx.setAttribute('aria-label', tr('Следующий герой', 'Next hero'));
-        const cyc = dir => { let h = s.hero; for (let k = 0; k < 12; k++) { h = (h + dir + 12) % 12; if (own.includes(h) && !SETUP.slots.some((o, j) => j !== i && o.hero === h)) break; } s.hero = h; SFX.tick(); draw(); };
+        const cyc = dir => { let h = s.hero; for (let k = 0; k < 12; k++) { h = (h + dir + 12) % 12; if (own.includes(h) && !SETUP.slots.some((o, j) => j !== i && o.hero === h)) break; } s.hero = h; const sp = i < SETUP.n && slotProfile(i); if (sp) { sp.hero = h; save(); } SFX.tick(); draw(); };
         pv.onclick = () => cyc(-1); nx.onclick = () => cyc(1);
         row.append(pv, heroCanvas(s.hero, 60), nx); d.append(row);
         if (human) {
+          const pr = slotProfile(i);
+          const sel = document.createElement('select'); sel.className = 'nick'; sel.name = 'prof' + i; sel.setAttribute('aria-label', tr('Профиль игрока ', 'Player profile ') + (i + 1));
+          SV.profiles.forEach((p, k) => { const o = document.createElement('option'); o.value = k; o.textContent = (p.nick || HEROES[p.hero].n[LANG === 'en' ? 1 : 0]) + ' · ' + tr('ур. ', 'lv ') + levelOf(p.xp).l; sel.append(o); });
+          const og = document.createElement('option'); og.value = -1; og.textContent = tr('Гость', 'Guest'); sel.append(og); sel.value = SV.slotProf[i];
+          sel.onchange = () => { const v = +sel.value; SV.slotProf.forEach((x, j) => { if (j !== i && x === v && v >= 0) SV.slotProf[j] = -1; }); SV.slotProf[i] = v; const np = slotProfile(i); if (np && !SETUP.slots.some((o, j) => j !== i && o.hero === np.hero)) s.hero = np.hero; save(); SFX.tick(); draw(); };
+          sel.onkeydown = e => e.stopPropagation(); d.append(sel);
+          if (!pr) {
+            const nr = document.createElement('div'); nr.className = 'row';
+            const inp = document.createElement('input'); inp.className = 'nick'; inp.maxLength = 14; inp.name = 'nick' + i; inp.autocomplete = 'off'; inp.spellcheck = false;
+            inp.placeholder = HEROES[s.hero].n[LANG === 'en' ? 1 : 0] + '…'; inp.value = SV.nicks[i] || ''; inp.setAttribute('aria-label', tr('Ник гостя ', 'Guest nickname ') + (i + 1));
+            inp.oninput = () => { SV.nicks[i] = cleanNick(inp.value); save(); };
+            inp.onkeydown = e => e.stopPropagation();
+            const rb = document.createElement('button'); rb.className = 'sq'; rb.textContent = '?'; rb.title = tr('Случайный ник', 'Random nickname'); rb.setAttribute('aria-label', rb.title);
+            rb.onclick = () => { let n; do n = pick(NICKS); while (SV.nicks.includes(n)); SV.nicks[i] = inp.value = n; save(); SFX.tick(); };
+            nr.append(inp, rb); d.append(nr);
+          }
+        } else {
           const nr = document.createElement('div'); nr.className = 'row';
-          const inp = document.createElement('input'); inp.className = 'nick'; inp.maxLength = 14; inp.name = 'nick' + i; inp.autocomplete = 'off'; inp.spellcheck = false;
-          inp.placeholder = HEROES[s.hero].n[LANG === 'en' ? 1 : 0] + '…'; inp.value = SV.nicks[i] || ''; inp.setAttribute('aria-label', tr('Ник игрока ', 'Player nickname ') + (i + 1));
-          inp.oninput = () => { SV.nicks[i] = cleanNick(inp.value); save(); };
-          inp.onkeydown = e => e.stopPropagation();
-          const rb = document.createElement('button'); rb.className = 'sq'; rb.textContent = '?'; rb.title = tr('Случайный ник', 'Random nickname'); rb.setAttribute('aria-label', rb.title);
-          rb.onclick = () => { let n; do n = pick(NICKS); while (SV.nicks.includes(n)); SV.nicks[i] = inp.value = n; save(); SFX.tick(); };
-          nr.append(inp, rb); d.append(nr);
-        } else { const nm = document.createElement('b'); nm.textContent = HEROES[s.hero].n[LANG === 'en' ? 1 : 0]; d.append(nm); }
+          const inp = document.createElement('input'); inp.className = 'nick'; inp.maxLength = 14; inp.name = 'bot' + i; inp.autocomplete = 'off'; inp.spellcheck = false;
+          inp.placeholder = tr('Случайный ник…', 'Random nickname…'); inp.value = SV.botNicks[i] || ''; inp.setAttribute('aria-label', tr('Ник бота ', 'Bot nickname ') + (i + 1));
+          inp.oninput = () => { SV.botNicks[i] = cleanNick(inp.value); save(); }; inp.onkeydown = e => e.stopPropagation(); nr.append(inp); d.append(nr);
+        }
         if (!human) { const b = document.createElement('button'); b.className = 'who'; b.textContent = tr('Сложность: ', 'Level: ') + ['', tr('лёгкий', 'easy'), tr('средний', 'normal'), tr('сильный', 'hard')][s.bot]; b.onclick = () => { s.bot = s.bot % 3 + 1; SFX.tick(); draw(); }; d.append(b); }
         box.append(d);
       });
@@ -1599,7 +1829,7 @@ function showSetup() {
     r.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { SETUP.n = +b.dataset.n; r.querySelectorAll('[data-n]').forEach(x => x.setAttribute('aria-pressed', x === b)); SFX.tick(); draw(); });
     r.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { SETUP.board = +b.dataset.b; r.querySelectorAll('[data-b]').forEach(x => x.setAttribute('aria-pressed', x === b)); SFX.tick(); });
     r.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { SETUP.turns = +b.dataset.t; r.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x === b)); SFX.tick(); });
-    r.querySelector('#go').onclick = () => { SFX.go(); hidePlay(); startParty({ board: SETUP.board, turns: SETUP.turns, pl: SETUP.slots.map((s, i) => ({ slot: i, hero: s.hero, bot: i < SETUP.n ? 0 : s.bot, nick: i < SETUP.n ? cleanNick(SV.nicks[i]) : '' })) }); };
+    r.querySelector('#go').onclick = () => { SFX.go(); hidePlay(); startParty({ board: SETUP.board, turns: SETUP.turns, pl: SETUP.slots.map((s, i) => ({ slot: i, hero: s.hero, bot: i < SETUP.n ? 0 : s.bot, nick: slotNick(i, i >= SETUP.n) })) }); };
   });
 }
 
@@ -1629,16 +1859,16 @@ function showGrid(mode) {
 function playArcade(gm) {
   if (SV.coins < ARCADE_COST) { modal(tr('Не хватает монет', 'Not enough coins'), tr('Монеты дают за вечеринки и медали. Сыграй вечеринку или свободную игру.', 'Coins come from parties and medals. Play a party or free play.')); return; }
   SV.coins -= ARCADE_COST; save(); SFX.coin(); hidePlay(); APP.scene = 'mini';
-  startMini(gm, [{ slot: 0, hero: SV.hero, bot: 0, nick: cleanNick(SV.nicks[0]) }], { arcade: 1, onFinish: S => {
+  SV.slotProf[0] = SV.cur; startMini(gm, [{ slot: 0, hero: curProf().hero, bot: 0, nick: curProf().nick }], { arcade: 1, onFinish: S => {
     const p = S.pl[0], med = gm.med || S.e.med || [1, 2, 3]; let m = 0; med.forEach((v, i) => { if (p.sc >= v) m = i + 1; }); S.medal = m;
     const old = SV.rec[gm.id]; if (old == null || p.sc > old) { SV.rec[gm.id] = p.sc; S.newRec = old != null; }
-    const was = SV.med[gm.id] || 0; if (m > was) { SV.med[gm.id] = m; SV.coins += (m - was) * 4; } SV.coins += m; SV.xp += 20 + m * 10; save();
+    const was = SV.med[gm.id] || 0; if (m > was) { SV.med[gm.id] = m; SV.coins += (m - was) * 4; } SV.coins += m; save();
   }, onEnd: () => { APP.goMenu(); showGrid('arcade'); } });
 }
 function playFree(gm) {
   hidePlay(); APP.scene = 'mini'; const n = SETUP.n;
-  const pl = [0, 1, 2, 3].map(i => ({ slot: i, hero: SETUP.slots[i].hero, bot: i < n ? 0 : (SETUP.slots[i].bot || 2), nick: i < n ? cleanNick(SV.nicks[i]) : '' }));
-  startMini(gm, n === 1 ? pl : pl, { onFinish: () => { SV.xp += 10; SV.coins += 1; save(); }, onEnd: () => { APP.goMenu(); showGrid('free'); } });
+  const pl = [0, 1, 2, 3].map(i => ({ slot: i, hero: SETUP.slots[i].hero, bot: i < n ? 0 : (SETUP.slots[i].bot || 2), nick: slotNick(i, i >= n) }));
+  startMini(gm, n === 1 ? pl : pl, { onFinish: () => { SV.coins += 1; save(); }, onEnd: () => { APP.goMenu(); showGrid('free'); } });
 }
 function modal(t, s) { const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="box"><h2 style="font-size:26px">${esc(t)}</h2><p>${esc(s)}</p><button class="go" style="align-self:flex-start">${tr('Понятно', 'Got it')}</button></div>`; $ui().querySelector('.in').append(m); const b = m.querySelector('button'); b.focus(); b.onclick = () => m.remove(); }
 
@@ -1649,39 +1879,16 @@ function showHeroes() {
     const fill = () => { const hs = r.querySelector('#hs'); hs.innerHTML = ''; HEROES.forEach((h, i) => { const own = SV.heroes.includes(i); const b = document.createElement('button'); b.className = 'hero'; b.setAttribute('aria-pressed', SV.hero === i);
       b.append(heroCanvas(i, 55, SV.hero === i ? 1 : 0)); const n = document.createElement('span'); n.textContent = tr(h.n[0], h.n[1]); b.append(n); const s = document.createElement('small'); s.textContent = own ? (SV.hero === i ? tr('выбран', 'selected') : tr('открыт', 'unlocked')) : HERO_COST[i] + tr(' монет', ' coins'); b.append(s);
       if (!own) b.style.opacity = .6;
-      b.onclick = () => { if (own) { SV.hero = i; SETUP.slots[0].hero = i; save(); SFX.ok(); fill(); return; } if (SV.coins >= HERO_COST[i]) { SV.coins -= HERO_COST[i]; SV.heroes.push(i); SV.hero = i; save(); SFX.star(); showHeroes(); } else { SFX.bad(); modal(tr('Пока не хватает', 'Not yet'), tr('Нужно ', 'You need ') + HERO_COST[i] + tr(' монет. Сейчас: ', ' coins. You have: ') + SV.coins + '.'); } };
+      b.onclick = () => { if (own) { SV.hero = curProf().hero = i; SETUP.slots[0].hero = i; ACH.check(); save(); SFX.ok(); fill(); return; } if (SV.coins >= HERO_COST[i]) { SV.coins -= HERO_COST[i]; SV.heroes.push(i); SV.hero = curProf().hero = i; SETUP.slots[0].hero = i; ACH.check(); save(); SFX.star(); showHeroes(); } else { SFX.bad(); modal(tr('Пока не хватает', 'Not yet'), tr('Нужно ', 'You need ') + HERO_COST[i] + tr(' монет. Сейчас: ', ' coins. You have: ') + SV.coins + '.'); } };
       hs.append(b); }); };
     fill();
-  });
-}
-
-// ---------- настройки ----------
-function showSettings() {
-  const s = SV.set;
-  screen(`<div class="top"><button class="back" data-back>← ${tr('Меню', 'Menu')}</button><h2>${tr('Настройки', 'Settings')}</h2></div>
-  <div class="set">
-    <label>${tr('Язык', 'Language')}<span class="tabs"><button class="tab" data-l="ru" aria-pressed="${LANG === 'ru'}">RU</button><button class="tab" data-l="en" aria-pressed="${LANG === 'en'}">EN</button></span></label>
-    <label>${tr('Тёмная тема', 'Dark theme')}<input type="checkbox" id="dk" ${s.dark ? 'checked' : ''}></label>
-    <label>${tr('Звуки', 'Sounds')}<input type="range" id="vol" min="0" max="1" step=".05" value="${s.vol}"></label>
-    <label>${tr('Музыка', 'Music')}<input type="range" id="mus" min="0" max="1" step=".05" value="${s.music}"></label>
-    <label>${tr('Меньше движения', 'Reduce motion')}<input type="checkbox" id="calm" ${s.calm ? 'checked' : ''}></label>
-    <label>${tr('Сбросить прогресс', 'Reset progress')}<button class="who" id="rst">${tr('Сбросить', 'Reset')}</button></label>
-  </div>
-  <p class="lbl" style="margin:24px 0 0">${tr('Клавиши: у каждого игрока влево, вправо и действие. Геймпады подключаются сами.', 'Keys: each player has left, right and action. Gamepads work automatically.')}</p>
-  <div class="keys">${KEYS.map((k, i) => `<div style="border-color:${PC[i]}"><b>P${i + 1}</b><kbd>${k.name.split(' ').join('</kbd> <kbd>')}</kbd></div>`).join('')}</div>`, r => {
-    r.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { s.lang = LANG = b.dataset.l; document.documentElement.lang = LANG; save(); showSettings(); });
-    r.querySelector('#dk').onchange = e => { s.dark = e.target.checked; document.body.classList.toggle('dark', s.dark); save(); };
-    r.querySelector('#calm').onchange = e => { s.calm = e.target.checked; save(); };
-    r.querySelector('#vol').oninput = e => { s.vol = +e.target.value; AU.vol(s.vol); save(); };
-    r.querySelector('#mus').oninput = e => { s.music = +e.target.value; save(); };
-    r.querySelector('#rst').onclick = () => { if (r.querySelector('#rst').dataset.sure) { localStorage.removeItem(SKEY); SV = SAVE_DEF(); LANG = 'ru'; save(); APP.goMenu(); } else { r.querySelector('#rst').dataset.sure = 1; r.querySelector('#rst').textContent = tr('Точно? Ещё раз', 'Sure? Click again'); } };
   });
 }
 
 // ---------- пауза ----------
 function togglePause() {
   if (APP.scene === 'menu') return; APP.paused = !APP.paused;
-  if (APP.paused) { const r = $ui(); r.innerHTML = `<div class="scr"><div class="in"><div class="modal"><div class="box"><h2>${tr('Пауза', 'Paused')}</h2><button class="big main" id="pc">${tr('Продолжить', 'Resume')}</button><button class="big" id="pm">${tr('Выйти в меню', 'Quit to menu')}</button></div></div></div></div>`; r.querySelector('#pc').focus(); r.querySelector('#pc').onclick = togglePause; r.querySelector('#pm').onclick = () => { APP.paused = false; APP.goMenu(); }; }
+  if (APP.paused) { cnt('pauses'); ACH.check(); const r = $ui(); r.innerHTML = `<div class="scr"><div class="in"><div class="modal"><div class="box"><h2>${tr('Пауза', 'Paused')}</h2><button class="big main" id="pc">${tr('Продолжить', 'Resume')}</button><button class="big" id="pm">${tr('Выйти в меню', 'Quit to menu')}</button></div></div></div></div>`; r.querySelector('#pc').focus(); r.querySelector('#pc').onclick = togglePause; r.querySelector('#pm').onclick = () => { APP.paused = false; APP.goMenu(); }; }
   else $ui().innerHTML = '';
 }
 
@@ -1714,15 +1921,187 @@ function loop(ts) {
   requestAnimationFrame(loop);
 }
 function boot() {
-  load(); document.documentElement.lang = LANG; document.body.classList.toggle('dark', SV.set.dark);
-  SETUP.slots[0].hero = SV.hero; if (SETUP.slots.slice(1).some(s => s.hero === SV.hero)) SETUP.slots.find((s, i) => i && s.hero === SV.hero).hero = [0, 1, 2, 3, 4, 5].find(h => !SETUP.slots.some(s => s.hero === h));
+  load(); profInit(); document.documentElement.lang = LANG; applyLook();
+  SV.hero = curProf().hero; SETUP.slots[0].hero = SV.hero; if (SETUP.slots.slice(1).some(s => s.hero === SV.hero)) SETUP.slots.find((s, i) => i && s.hero === SV.hero).hero = [0, 1, 2, 3, 4, 5].find(h => !SETUP.slots.some(s => s.hero === h));
   initCanvas(); initInput();
   addEventListener('keydown', e => { if (e.code === 'Escape') togglePause(); });
   document.getElementById('pause').onclick = togglePause;
-  showMain(); requestAnimationFrame(loop);
+  (SV.profiles.length > 1 || !curProf().nick) ? showWho(true) : showMain(); requestAnimationFrame(loop);
   window.__party = { APP, GAMES, ENG, startMini, startParty, get MG() { return MG; }, get PT() { return PT; }, SV };
 }
 document.fonts && document.fonts.ready ? document.fonts.ready.then(boot) : addEventListener('load', boot);
+
+// 1.1: «Кто играет?», профиль, достижения, настройки удобства
+const MAX_PROF = 8;
+const SOLO_DEF = JSON.parse(JSON.stringify(SOLO));
+// один игрок: его клавиши + стрелки, пробел, Enter
+function syncSolo() { ['l', 'r', 'a'].forEach(d => { const other = ['l', 'r', 'a'].filter(x => x !== d).flatMap(x => KEYS[0][x]); SOLO[d] = [...new Set(KEYS[0][d].concat(SOLO_DEF[d]))].filter(c => !other.includes(c)); }); }
+function applyLook() { syncSolo(); const s = SV.set; document.body.classList.toggle('dark', !!s.dark); document.body.classList.toggle('bigtxt', !!s.big); document.body.classList.toggle('cbm', !!s.cb); }
+function profName(p) { return p.nick || tr(HEROES[p.hero].n[0], HEROES[p.hero].n[1]); }
+// ник для слота: профиль, гость или бот
+function slotNick(i, isBot) {
+  if (i === 0 || !slotNick.used) slotNick.used = [];
+  if (isBot) { const own = cleanNick(SV.botNicks[i] || ''); if (own) return own; const used = slotNick.used.concat(SV.profiles.map(p => p.nick), SV.botNicks); let n, k = 0; do n = pick(NICKS); while (used.includes(n) && ++k < 40); slotNick.used.push(n); return n; }
+  const pr = slotProfile(i); return pr ? pr.nick : cleanNick(SV.nicks[i] || '');
+}
+// маленький холст со значком
+function badgeCanvas(b, size) { const c = document.createElement('canvas'); c.width = c.height = size * 2; const old = g; g = c.getContext('2d'); g.scale(size / 20, size / 20); IT[BADGES[b][0]](20, 20, .9); g = old; c.style.width = c.style.height = size + 'px'; return c; }
+function statPills() {
+  const pr = curProf(), lv = level();
+  return `<div class="stat"><button class="pill me" id="m-me" title="${tr('Профиль', 'Profile')}"><span class="dot" style="background:${NICK_COLS[pr.col]}"></span><b>${esc(profName(pr))}</b></button><span class="pill">${tr('Уровень', 'Level')} <b>${lv.l}</b><i class="xpbar"><i style="width:${Math.round(lv.xp / lv.need * 100)}%"></i></i></span><span class="pill">${tr('Монеты', 'Coins')} <b>${SV.coins}</b></span></div>`;
+}
+function showMain() {
+  APP.screen = 'main';
+  const got = Object.keys(SV.ach).length;
+  screen(`<div class="wall">party</div><div class="logo"><i></i>miron1126</div>${statPills()}
+  <h1>Miron1126<br>Party</h1><p class="lead">${tr('Вечеринка на 1–4 игроков за одной клавиатурой: доска, кубик, звёзды и ' + GAMES.length + ' мини-игр.', 'A party for 1–4 players on one keyboard: a board, dice, stars and ' + GAMES.length + ' mini-games.')}</p>
+  <div class="menu">
+    <button class="big main" id="m-party" autofocus>${tr('Вечеринка', 'Party')} <small>${tr('доска и мини-игры', 'board + mini-games')}</small></button>
+    <button class="big" id="m-arc">${tr('Мини-аркада', 'Mini arcade')} <small>${tr('рекорды и медали', 'records & medals')}</small></button>
+    <button class="big" id="m-free">${tr('Свободная игра', 'Free play')} <small>${GAMES.length} ${tr('мини-игр', 'games')}</small></button>
+    <div class="row4"><button class="big" id="m-prof">${tr('Профиль', 'Profile')}</button><button class="big" id="m-ach">${tr('Награды', 'Awards')} <small>${got}/${ACHS.length}</small></button><button class="big" id="m-hero">${tr('Герои', 'Heroes')}</button><button class="big" id="m-set">${tr('Настройки', 'Settings')}</button></div>
+  </div>`, r => {
+    r.querySelector('#m-party').onclick = () => { SFX.ok(); showSetup(); };
+    r.querySelector('#m-arc').onclick = () => { SFX.ok(); showGrid('arcade'); };
+    r.querySelector('#m-free').onclick = () => { SFX.ok(); showGrid('free'); };
+    r.querySelector('#m-prof').onclick = r.querySelector('#m-me').onclick = () => { SFX.ok(); showProfile(); };
+    r.querySelector('#m-ach').onclick = () => { SFX.ok(); showAch(); };
+    r.querySelector('#m-hero').onclick = () => { SFX.ok(); showHeroes(); };
+    r.querySelector('#m-set').onclick = () => { SFX.ok(); showSettings(); };
+  });
+}
+function useProfile(k) { SV.cur = k; SV.slotProf = SV.slotProf.map((x, j) => (j === 0 ? k : x === k ? -1 : x)); const pr = curProf(); SV.hero = pr.hero; SETUP.slots[0].hero = pr.hero; SETUP.slots.forEach((s, j) => { if (j && s.hero === pr.hero) s.hero = [0, 1, 2, 3, 4, 5, 6, 7].find(h => !SETUP.slots.some(o => o.hero === h)); }); save(); }
+function newProfile() { if (SV.profiles.length >= MAX_PROF) return -1; const free = SV.heroes.find(h => !SV.profiles.some(p => p.hero === h)); SV.profiles.push(PROF_DEF('', free == null ? 0 : free)); save(); cnt('profiles'); ACH.check(); return SV.profiles.length - 1; }
+
+// ---------- «Кто играет?» ----------
+function showWho(start) {
+  APP.screen = 'who';
+  screen(`<div class="top">${start ? '' : `<button class="back" data-back>← ${tr('Меню', 'Menu')}</button>`}<h2>${tr('Кто играет?', 'Who is playing?')}</h2><span class="sp"></span><span class="lbl">${SV.profiles.length} / ${MAX_PROF}</span></div>
+  <div class="profs" id="pp"></div>`, r => {
+    const box2 = r.querySelector('#pp');
+    SV.profiles.forEach((p, k) => {
+      const b = document.createElement('button'); b.className = 'pcard'; b.setAttribute('aria-pressed', k === SV.cur); b.style.setProperty('--c', NICK_COLS[p.col]);
+      b.append(heroCanvas(p.hero, 70, 1)); const n = document.createElement('b'); n.textContent = profName(p); b.append(n);
+      const s = document.createElement('small'); s.textContent = tr('Уровень ', 'Level ') + levelOf(p.xp).l + (p.title ? ' · ' + p.title : ''); b.append(s);
+      b.onclick = () => { useProfile(k); SFX.ok(); p.nick ? showMain() : showProfile(true); };
+      box2.append(b);
+    });
+    if (SV.profiles.length < MAX_PROF) { const b = document.createElement('button'); b.className = 'pcard add'; b.innerHTML = `<span class="plus">+</span><b>${tr('Новый игрок', 'New player')}</b><small>${tr('свой ник и герой', 'own nickname & hero')}</small>`; b.onclick = () => { const k = newProfile(); useProfile(k); SFX.ok(); showProfile(true); }; box2.append(b); }
+    const f = box2.querySelector('[aria-pressed=true]'); f && f.focus({ preventScroll: true });
+  });
+}
+
+// ---------- профиль ----------
+function showProfile(fresh) {
+  APP.screen = 'prof';
+  const p = curProf(), lv = levelOf(p.xp), st = p.st;
+  const favId = Object.keys(p.fav).sort((a, b) => p.fav[b] - p.fav[a])[0]; const fav = favId && GAMES.find(x => x.id === favId);
+  const pct = st.parties ? Math.round(st.wins / st.parties * 100) : 0, gpct = st.games ? Math.round(st.gwins / st.games * 100) : 0;
+  screen(`<div class="top"><button class="back" data-back>← ${tr('Меню', 'Menu')}</button><h2>${tr('Профиль', 'Profile')}</h2><span class="sp"></span><button class="who" id="sw">${tr('Сменить игрока', 'Switch player')}</button></div>
+  <div class="prof">
+    <div class="pleft">
+      <div class="pav" style="--c:${NICK_COLS[p.col]}"><span id="hc"></span><button class="sq" id="hp" aria-label="${tr('Предыдущий герой', 'Previous hero')}">‹</button><button class="sq" id="hn2" aria-label="${tr('Следующий герой', 'Next hero')}">›</button></div>
+      <label class="lbl" for="pn">${tr('Ник', 'Nickname')}</label><input class="nick wide" id="pn" maxlength="14" autocomplete="off" spellcheck="false" value="${esc(p.nick)}" placeholder="${esc(tr(HEROES[p.hero].n[0], HEROES[p.hero].n[1]))}…" ${fresh ? 'autofocus' : ''}>
+      <div class="lvl"><b>${tr('Уровень', 'Level')} ${lv.l}</b><span>${lv.l >= 100 ? tr('максимум', 'max') : lv.xp + ' / ' + lv.need + ' XP'}</span><i class="xpbar"><i style="width:${lv.l >= 100 ? 100 : Math.round(lv.xp / lv.need * 100)}%"></i></i></div>
+      <div class="pst"><div><b>${st.parties}</b><span>${tr('вечеринок', 'parties')}</span></div><div><b>${pct}%</b><span>${tr('побед', 'wins')}</span></div><div><b>${st.games}</b><span>${tr('мини-игр', 'mini-games')}</span></div><div><b>${gpct}%</b><span>${tr('первых мест', 'first places')}</span></div></div>
+      <p class="fav">${tr('Любимая мини-игра: ', 'Favourite mini-game: ')}<b>${fav ? esc(tr(fav.name[0], fav.name[1])) : '—'}</b></p>
+    </div>
+    <div class="pright">
+      <p class="lbl">${tr('Цвет ника', 'Nickname colour')}</p><div class="sw" id="cols"></div>
+      <p class="lbl">${tr('Значок', 'Badge')} <span class="soft">${tr('новые — за уровни', 'more with levels')}</span></p><div class="bdg" id="bdg"></div>
+      <p class="lbl">${tr('Рамка карточки', 'Card frame')}</p><div class="tabs wrap" id="frm"></div>
+      <p class="lbl">${tr('Титул', 'Title')} <span class="soft">${tr('за достижения и уровни', 'from awards and levels')}</span></p><select class="nick wide" id="ttl"></select>
+      <div class="pbtn"><button class="go" id="ok">${tr('Готово', 'Done')}</button>${SV.profiles.length > 1 ? `<button class="who danger" id="del">${tr('Удалить профиль', 'Delete profile')}</button>` : ''}</div>
+    </div>
+  </div>`, r => {
+    const hc = r.querySelector('#hc'); const redrawHero = () => { hc.innerHTML = ''; hc.append(heroCanvas(p.hero, 110, 1)); };
+    redrawHero();
+    const cyc = d => { let h = p.hero; for (let k = 0; k < 12; k++) { h = (h + d + 12) % 12; if (SV.heroes.includes(h)) break; } p.hero = h; SV.hero = h; SETUP.slots[0].hero = h; save(); SFX.tick(); redrawHero(); };
+    r.querySelector('#hp').onclick = () => cyc(-1); r.querySelector('#hn2').onclick = () => cyc(1);
+    const pn = r.querySelector('#pn'); pn.onkeydown = e => e.stopPropagation();
+    pn.oninput = () => { p.nick = cleanNick(pn.value); save(); }; pn.onchange = () => { pn.value = p.nick; if (p.nick) { cnt('named'); ACH.check(); } };
+    const cols = r.querySelector('#cols');
+    NICK_COLS.forEach((c, k) => { const b = document.createElement('button'); b.className = 'swc'; b.style.background = c; b.setAttribute('aria-pressed', p.col === k); b.setAttribute('aria-label', tr('Цвет ', 'Colour ') + (k + 1)); b.onclick = () => { p.col = k; save(); SFX.tick(); cols.querySelectorAll('.swc').forEach((x, j) => x.setAttribute('aria-pressed', j === k)); r.querySelector('.pav').style.setProperty('--c', c); }; cols.append(b); });
+    const bdg = r.querySelector('#bdg');
+    const fillB = () => { bdg.innerHTML = ''; const none = document.createElement('button'); none.className = 'bd1'; none.textContent = '∅'; none.title = tr('Без значка', 'No badge'); none.setAttribute('aria-pressed', p.badge < 0); none.onclick = () => { p.badge = -1; save(); fillB(); }; bdg.append(none);
+      BADGES.forEach((b, k) => { const own = SV.badges.includes(k); const e = document.createElement('button'); e.className = 'bd1'; e.title = tr(b[1], b[2]) + (own ? '' : tr(' — закрыт', ' — locked')); e.setAttribute('aria-label', e.title); e.setAttribute('aria-pressed', p.badge === k); e.disabled = !own; e.append(badgeCanvas(k, 26)); e.onclick = () => { p.badge = k; save(); SFX.tick(); fillB(); }; bdg.append(e); }); };
+    fillB();
+    const frm = r.querySelector('#frm');
+    const fillF = () => { frm.innerHTML = ''; FRAMES.forEach(f => { const own = SV.frames.includes(f[0]); const b = document.createElement('button'); b.className = 'tab'; b.textContent = tr(f[1], f[2]); b.disabled = !own; b.setAttribute('aria-pressed', p.frame === f[0]); b.onclick = () => { p.frame = f[0]; save(); SFX.tick(); fillF(); }; frm.append(b); }); };
+    fillF();
+    const ttl = r.querySelector('#ttl'); ttl.setAttribute('aria-label', tr('Титул', 'Title')); ttl.onkeydown = e => e.stopPropagation();
+    [''].concat(SV.titles).forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t || tr('Без титула', 'No title'); ttl.append(o); }); ttl.value = p.title;
+    ttl.onchange = () => { p.title = ttl.value; save(); SFX.tick(); };
+    r.querySelector('#ok').onclick = () => { if (!p.nick) { pn.focus(); pn.classList.add('need'); SFX.bad(); return; } SFX.ok(); showMain(); };
+    r.querySelector('#sw').onclick = () => { SFX.tick(); showWho(); };
+    const del = r.querySelector('#del'); if (del) del.onclick = () => {
+      if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = tr('Точно? Ещё раз', 'Sure? Click again'); return; }
+      const k = SV.cur; SV.profiles.splice(k, 1); SV.slotProf = SV.slotProf.map(x => (x === k ? -1 : x > k ? x - 1 : x)); SV.cur = 0; useProfile(0); SFX.bad(); showWho();
+    };
+  });
+}
+
+// ---------- достижения ----------
+function showAch() {
+  APP.screen = 'ach';
+  const got = ACHS.filter(a => SV.ach[a.id]).length;
+  screen(`<div class="top"><button class="back" data-back>← ${tr('Меню', 'Menu')}</button><h2>${tr('Награды', 'Awards')}</h2><span class="sp"></span><span class="pill">${tr('Открыто', 'Unlocked')} <b>${got} / ${ACHS.length}</b></span></div>
+  <div class="tabs" id="af" style="margin-bottom:14px"><button class="tab" data-f="all" aria-pressed="true">${tr('Все', 'All')}</button><button class="tab" data-f="got" aria-pressed="false">${tr('Открытые', 'Unlocked')}</button><button class="tab" data-f="left" aria-pressed="false">${tr('Осталось', 'Remaining')}</button></div>
+  <div class="scroll"><div class="achs" id="al"></div></div>`, r => {
+    const al = r.querySelector('#al');
+    const fill = f => { al.innerHTML = ''; ACHS.forEach(a => { const ok = !!SV.ach[a.id]; if (f === 'got' && !ok) return; if (f === 'left' && ok) return;
+      const d = document.createElement('div'); d.className = 'ach' + (ok ? ' ok' : '');
+      const secret = a.hidden && !ok; const t = document.createElement('b'); t.textContent = secret ? '???' : tr(a.n[0], a.n[1]); const s = document.createElement('span'); s.textContent = secret ? tr('Скрытое достижение', 'Hidden achievement') : tr(a.d[0], a.d[1]);
+      d.append(t, s); if (a.title && !secret) { const e = document.createElement('em'); e.textContent = tr('титул «', 'title “') + a.title + tr('»', '”'); d.append(e); } al.append(d); }); };
+    fill('all');
+    r.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { r.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', x === b)); SFX.tick(); fill(b.dataset.f); });
+  });
+}
+
+// ---------- настройки ----------
+const codeName = c => c.replace(/^Key/, '').replace(/^Digit/, '').replace(/^Numpad/, 'Num ').replace('ArrowLeft', '←').replace('ArrowRight', '→').replace('ArrowUp', '↑').replace('ArrowDown', '↓').replace('Space', tr('Пробел', 'Space'));
+const KEYS_DEF = KEYS.map(k => JSON.parse(JSON.stringify(k)));
+function keyLabel(k) { return [k.l[0], k.r[0], k.a[0]].map(codeName).join(' '); }
+function saveKeys() { syncSolo(); KEYS.forEach(k => k.name = keyLabel(k)); SV.keys = KEYS.map(k => ({ l: k.l, r: k.r, a: k.a, name: k.name })); save(); }
+function showSettings(tab) {
+  APP.screen = 'set'; const s = SV.set; tab = tab || 'main';
+  const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+  const body = tab === 'main' ? `<div class="set">
+    <label>${tr('Язык', 'Language')}<span class="tabs"><button class="tab" data-l="ru" aria-pressed="${LANG === 'ru'}">RU</button><button class="tab" data-l="en" aria-pressed="${LANG === 'en'}">EN</button></span></label>
+    <label>${tr('Тёмная тема', 'Dark theme')}<input type="checkbox" data-s="dark" ${s.dark ? 'checked' : ''}></label>
+    <label>${tr('Звуки', 'Sounds')}<input type="range" id="vol" min="0" max="1" step=".05" value="${s.vol}"></label>
+    <label>${tr('Музыка', 'Music')}<input type="range" id="mus" min="0" max="1" step=".05" value="${s.music}"></label>
+    <label>${tr('Крупный текст', 'Large text')}<input type="checkbox" data-s="big" ${s.big ? 'checked' : ''}></label>
+    <label>${tr('Для дальтоников: фигуры и знаки', 'Colour-blind: shapes & signs')}<input type="checkbox" data-s="cb" ${s.cb ? 'checked' : ''}></label>
+    <label>${tr('Ведущий читает вслух', 'Host reads aloud')}<input type="checkbox" data-s="voice" ${s.voice ? 'checked' : ''}></label>
+    <label>${tr('Меньше движения', 'Reduce motion')}<input type="checkbox" data-s="calm" ${s.calm ? 'checked' : ''}></label>
+    <label>${tr('Сбросить весь прогресс', 'Reset all progress')}<button class="who" id="rst">${tr('Сбросить', 'Reset')}</button></label>
+  </div>` : `<p class="lead" style="margin-bottom:14px">${tr('Нажми на кнопку и затем на нужную клавишу. Esc — отмена.', 'Click a button, then press the key you want. Esc cancels.')}</p>
+  <div class="rebind">${KEYS.map((k, i) => `<div style="border-top-color:${PC[i]}"><b>P${i + 1}</b>${['l', 'r', 'a'].map(d => `<span class="lbl">${{ l: tr('Влево', 'Left'), r: tr('Вправо', 'Right'), a: tr('Действие', 'Action') }[d]}</span><button class="kb" data-p="${i}" data-d="${d}">${codeName(k[d][0])}</button>`).join('')}
+    <span class="lbl">${tr('Геймпад', 'Gamepad')}</span><select class="nick" data-pad="${i}" aria-label="${tr('Геймпад игрока ', 'Gamepad for player ')}${i + 1}"><option value="-1">${tr('Авто', 'Auto')} (${i + 1})</option>${[0, 1, 2, 3].map(j => `<option value="${j}" ${SV.pads[i] === j ? 'selected' : ''}>${tr('Геймпад ', 'Gamepad ')}${j + 1}${pads.some(p => p.index === j) ? ' ✓' : ''}</option>`).join('')}</select></div>`).join('')}</div>
+  <div style="display:flex;gap:12px;margin-top:18px;align-items:center"><button class="who" id="kdef">${tr('Вернуть клавиши как было', 'Restore default keys')}</button><span class="soft">${tr('Подключено геймпадов: ', 'Gamepads connected: ')}${pads.length}</span></div>`;
+  screen(`<div class="top"><button class="back" data-back>← ${tr('Меню', 'Menu')}</button><h2>${tr('Настройки', 'Settings')}</h2><span class="sp"></span><div class="tabs"><button class="tab" data-t="main" aria-pressed="${tab === 'main'}">${tr('Общие', 'General')}</button><button class="tab" data-t="keys" aria-pressed="${tab === 'keys'}">${tr('Клавиши и геймпады', 'Keys & gamepads')}</button></div></div>${body}`, r => {
+    r.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { SFX.tick(); showSettings(b.dataset.t); });
+    if (tab === 'main') {
+      r.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { if (LANG !== b.dataset.l) cnt('lang'); s.lang = LANG = b.dataset.l; document.documentElement.lang = LANG; ACH.check(); save(); showSettings(); });
+      r.querySelectorAll('[data-s]').forEach(c => c.onchange = () => { s[c.dataset.s] = c.checked; applyLook(); save(); if (c.dataset.s === 'voice' && c.checked) speak(tr('Привет! Я ведущий вечеринки.', 'Hi! I am the party host.')); });
+      r.querySelector('#vol').oninput = e => { s.vol = +e.target.value; AU.vol(s.vol); save(); };
+      r.querySelector('#mus').oninput = e => { s.music = +e.target.value; save(); };
+      const rst = r.querySelector('#rst'); rst.onclick = () => { if (rst.dataset.sure) { localStorage.removeItem(SKEY); SV = SAVE_DEF(); LANG = 'ru'; profInit(); KEYS.forEach((k, i) => Object.assign(k, JSON.parse(JSON.stringify(KEYS_DEF[i])))); save(); applyLook(); APP.goMenu(); } else { rst.dataset.sure = 1; rst.textContent = tr('Точно? Ещё раз', 'Sure? Click again'); } };
+    } else {
+      r.querySelectorAll('.kb').forEach(b => b.onclick = () => {
+        r.querySelectorAll('.kb').forEach(x => x.classList.remove('wait')); b.classList.add('wait'); b.textContent = '…';
+        const h = e => { e.preventDefault(); e.stopPropagation(); removeEventListener('keydown', h, true); if (e.code !== 'Escape') { const i = +b.dataset.p, d = b.dataset.d;
+          KEYS.forEach((k, j) => ['l', 'r', 'a'].forEach(dd => { if ((j !== i || dd !== d) && k[dd].includes(e.code)) { k[dd] = k[dd].filter(c => c !== e.code); if (!k[dd].length) k[dd] = [KEYS[i][d][0]]; } }));
+          KEYS[i][d] = [e.code].concat(KEYS[i][d].slice(1).filter(c => c !== e.code)); saveKeys(); cnt('rebind'); ACH.check(); SFX.ok(); }
+          showSettings('keys'); };
+        addEventListener('keydown', h, true);
+      });
+      r.querySelectorAll('[data-pad]').forEach(sl => { sl.onkeydown = e => e.stopPropagation(); sl.onchange = () => { SV.pads[+sl.dataset.pad] = +sl.value; save(); SFX.tick(); }; });
+      r.querySelector('#kdef').onclick = () => { KEYS.forEach((k, i) => Object.assign(k, JSON.parse(JSON.stringify(KEYS_DEF[i])))); SV.keys = null; SV.pads = [-1, -1, -1, -1]; syncSolo(); save(); SFX.ok(); showSettings('keys'); };
+    }
+  });
+}
 
 </script>
 </body>

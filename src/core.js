@@ -32,7 +32,7 @@ function load() {
   LANG = SV.set.lang;
 }
 function save() { try { localStorage.setItem(SKEY, JSON.stringify(SV)); } catch (e) {} }
-const level = () => { let xp = SV.xp, l = 1, need = 100; while (xp >= need && l < 100) { xp -= need; l++; need = 100 + l * 20; } return { l, xp, need }; };
+let level = () => { let xp = SV.xp, l = 1, need = 100; while (xp >= need && l < 100) { xp -= need; l++; need = 100 + l * 20; } return { l, xp, need }; };
 
 // ---------- холст ----------
 let cv, g, SC = 1, DPR = 1;
@@ -54,11 +54,12 @@ function frameBegin() { g.setTransform(SC * DPR, 0, 0, SC * DPR, 0, 0); }
 function rr(x, y, w, h, r) { if (w < 0) { x += w; w = -w; } if (h < 0) { y += h; h = -h; } r = Math.max(0, Math.min(r, w / 2, h / 2)); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function box(x, y, w, h, r, fill, stroke, lw) { rr(x, y, w, h, r); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 2; g.stroke(); } }
 function circ(x, y, r, fill, stroke, lw) { g.beginPath(); g.arc(x, y, r, 0, 7); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 2; g.stroke(); } }
-function txt(s, x, y, size, col, al, font, wt) { g.font = `${wt || (font === FD ? 800 : 600)} ${size}px ${font || FT}`; g.fillStyle = col || C.ink; g.textAlign = al || 'left'; g.textBaseline = 'middle'; g.fillText(s, x, y); }
+function txt(s, x, y, size, col, al, font, wt) { if (SV.set.big && size < 26) size = Math.round(size * 1.18); g.font = `${wt || (font === FD ? 800 : 600)} ${size}px ${font || FT}`; g.fillStyle = col || C.ink; g.textAlign = al || 'left'; g.textBaseline = 'middle'; g.fillText(s, x, y); }
 function line(x1, y1, x2, y2, col, lw) { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.strokeStyle = col; g.lineWidth = lw || 2; g.stroke(); }
 function shadow(x, y, w, h) { g.fillStyle = 'rgba(21,23,27,.10)'; g.beginPath(); g.ellipse(x, y, w, h, 0, 0, 7); g.fill(); }
 function wrapText(s, x, y, maxW, size, col, lh, al) {
-  g.font = `500 ${size}px ${FT}`; const words = s.split(' '); let ln = '', yy = y;
+  const big = SV.set.big && size < 26; if (big) lh = Math.round(lh * 1.18);
+  g.font = `500 ${big ? Math.round(size * 1.18) : size}px ${FT}`; const words = s.split(' '); let ln = '', yy = y;
   for (const w of words) { const t = ln ? ln + ' ' + w : w; if (g.measureText(t).width > maxW && ln) { txt(ln, x, yy, size, col, al, FT, 500); ln = w; yy += lh; } else ln = t; }
   if (ln) txt(ln, x, yy, size, col, al, FT, 500); return yy;
 }
@@ -81,7 +82,7 @@ function readInputs(bots) {
     let l = k.l.some(keyOf), r = k.r.some(keyOf), a = k.a.some(keyOf);
     // мышь / касание — для игрока 1
     if (i === 0) { if (MOUSE.down) a = true; if (TOUCH.l) l = true; if (TOUCH.r) r = true; if (TOUCH.a) a = true; }
-    const gp = navigator.getGamepads ? navigator.getGamepads()[i] : null;
+    const gp = navigator.getGamepads ? navigator.getGamepads()[SV.pads && SV.pads[i] >= 0 ? SV.pads[i] : i] : null;
     if (gp) { const ax = gp.axes[0] || 0; if (ax < -.5 || (gp.buttons[14] && gp.buttons[14].pressed)) l = true; if (ax > .5 || (gp.buttons[15] && gp.buttons[15].pressed)) r = true; if (gp.buttons[0] && gp.buttons[0].pressed) a = true; }
     if (bots && bots[i]) { const b = bots[i]; l = !!b.l; r = !!b.r; a = !!b.a; }
     s.lP = l && !s.l; s.rP = r && !s.r; s.aP = a && !s.a; s.l = l; s.r = r; s.a = a;
