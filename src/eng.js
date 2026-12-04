@@ -144,7 +144,7 @@ ENG.dodge = {
   draw() {},
   drawP(S, p, L) {
     for (const h of p.hz) { if (h.w > .1) { box(L.x + (h.x - h.w / 2) * L.w, L.y + h.y * L.h - 10, h.w * L.w, 20, 10, '#5F6670'); } else laneItem(h.k, L.x + h.x * L.w, L.y + h.y * L.h, 1); }
-    if (p.inv > 0 && Math.floor(p.inv * 10) % 2) return; drawHero(p.hero, L.x + p.x * L.w, L.y + L.h * .9, .7, 0, S.t);
+    if (p.inv > 0 && Math.floor(p.inv * 10) % 2) return; drawHeroP(p, L.x + p.x * L.w, L.y + L.h * .9, .7, 0, S.t);
   },
   med: [15, 25, 35],
 };
@@ -171,7 +171,7 @@ ENG.run = {
     const gy = L.y + L.h - 14; line(L.x, gy, L.x + L.w, gy, C.line, 3);
     for (let i = 0; i < 12; i++) { const x = L.x + ((i * 140 - p.d * .5) % (L.w + 140) + L.w + 140) % (L.w + 140); line(x, gy + 6, x + 30, gy + 6, C.line, 2); }
     for (const o of p.obs) { const x = L.x + 60 + o.x - p.d; if (x > L.x - 30 && x < L.x + L.w + 30) laneItem(o.k, x, o.hi ? gy - 80 : gy - 18, 1.15); }
-    g.save(); if (p.stun > 0) g.globalAlpha = .5; drawHero(p.hero, L.x + 60, gy - 26 * Math.min(1.3, L.h / 110) + p.y, .62 * Math.min(1.3, L.h / 110), 0, S.t * 2); g.restore();
+    g.save(); if (p.stun > 0) g.globalAlpha = .5; drawHeroP(p, L.x + 60, gy - 26 * Math.min(1.3, L.h / 110) + p.y, .62 * Math.min(1.3, L.h / 110), 0, S.t * 2); g.restore();
   },
   med: [60, 85, 105],
 };
@@ -292,7 +292,7 @@ ENG.alt = {
   drawP(S, p, L) {
     const c = S.g, k = Math.min(1, p.d / (c.goal || 1000)), x = L.x + 30 + k * (L.w - 80), y = L.y + L.h - 14;
     line(L.x, y, L.x + L.w, y, C.line, 3); g.setLineDash([10, 10]); line(L.x + L.w - 40, L.y, L.x + L.w - 40, y, C.ink2, 3); g.setLineDash([]);
-    laneItem(c.ride || 'car', x, y - 16, 1.2); if (c.rider !== false) drawHero(p.hero, x, y - 46, .45, p.fin ? 1 : 0, S.t * 3);
+    laneItem(c.ride || 'car', x, y - 16, 1.2); if (c.rider !== false) drawHeroP(p, x, y - 46, .45, p.fin ? 1 : 0, S.t * 3);
     txt(p.side ? '→' : '←', L.x + 20, L.y + 20, 20, PC[p.slot], 'left', FD);
   },
   med: [50, 70, 80],
@@ -313,7 +313,7 @@ ENG.balance = {
   final(S) { S.pl.forEach(p => { if (!p.out) p.sc = S.T + 1; }); },
   draw() {},
   drawP(S, p, L) {
-    const c = S.g, cx = L.x + L.w / 2, cy = L.y + L.h * .62; drawHero(p.hero, cx, cy + 70, 1, Math.abs(p.a) > .5 ? -1 : 0, S.t);
+    const c = S.g, cx = L.x + L.w / 2, cy = L.y + L.h * .62; drawHeroP(p, cx, cy + 70, 1, Math.abs(p.a) > .5 ? -1 : 0, S.t);
     g.save(); g.translate(cx, cy); g.rotate(p.a); box(-L.w * .38, -6, L.w * .76, 12, 6, c.tray || C.ink2);
     (c.load || ['cup']).forEach((k, i, a) => laneItem(k, (i - (a.length - 1) / 2) * 40, -26 - (c.pile ? i * 26 : 0) + (c.pile ? (a.length - 1) * 0 : 0), 1));
     g.restore(); txt('↔ ' + Math.round(Math.abs(p.a) / (c.lim || .75) * 100) + '%', cx, L.y + 30, 16, Math.abs(p.a) > .5 ? '#E5484D' : C.soft, 'center', FT, 600);
@@ -488,7 +488,7 @@ ENG.arena = {
     for (const a of S.pl) for (const b of S.pl) if (a.i < b.i) { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d < 36 && d > 0) { const f = (a.dash > 0 || b.dash > 0) ? 420 : 160; a.vx -= dx / d * f; a.vy -= dy / d * f; b.vx += dx / d * f; b.vy += dy / d * f; if (a.dash > 0 && b.sc > 0) { b.sc--; a.sc++; } if (b.dash > 0 && a.sc > 0) { a.sc--; b.sc++; } SFX.hit(); } }
   },
   bot(S, p, sk) { let best = null, bd = 1e9; for (const c of S.coins) { if (c.bad) continue; const d = Math.hypot(c.x - p.x, c.y - p.y); if (d < bd) { bd = d; best = c; } } if (!best) return {}; let da = Math.atan2(best.y - p.y, best.x - p.x) - p.a; while (da > Math.PI) da -= 7 - .7168; while (da < -Math.PI) da += 6.2832; if (Math.random() > sk + .1) return p.bt.prev || {}; return p.bt.prev = Math.abs(da) < .15 ? (bd > 200 && sk > .8 && Math.random() < .05 ? { a: 1 } : {}) : da > 0 ? { r: 1 } : { l: 1 }; },
-  draw(S) { for (const c of S.coins) laneItem(c.k, c.x, c.y, 1); for (const p of S.pl) { g.save(); g.translate(p.x, p.y); circ(0, 0, 20, PC[p.slot]); line(0, 0, Math.cos(p.a) * 26, Math.sin(p.a) * 26, '#fff', 4); g.restore(); drawHero(p.hero, p.x, p.y - 30, .4, 0, S.t); } },
+  draw(S) { for (const c of S.coins) laneItem(c.k, c.x, c.y, 1); for (const p of S.pl) { g.save(); g.translate(p.x, p.y); circ(0, 0, 20, PC[p.slot]); line(0, 0, Math.cos(p.a) * 26, Math.sin(p.a) * 26, '#fff', 4); g.restore(); drawHeroP(p, p.x, p.y - 30, .4, 0, S.t); } },
   med: [12, 18, 24],
 };
 

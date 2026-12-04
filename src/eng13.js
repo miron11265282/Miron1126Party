@@ -295,7 +295,7 @@ ENG.boss = {
     for (const s of S.shots) laneItem(c.shot || 'spark', s.x, s.y, .7);
     for (const b of S.bul) { const p = S.pl[b.o]; circ(b.x, b.y, 7, PC[p.slot], '#fff', 2); }
     line(A.x + 20, A.y + A.h - 24, A.x + A.w - 20, A.y + A.h - 24, C.line, 4);
-    for (const p of S.pl) { g.globalAlpha = p.stun > 0 ? .45 : 1; drawHero(p.hero, p.x, A.y + A.h - 60, .8, p.stun > 0 ? -1 : 0, S.t + p.i); g.globalAlpha = 1; circ(p.x, A.y + A.h - 18, 6, PC[p.slot]); }
+    for (const p of S.pl) { g.globalAlpha = p.stun > 0 ? .45 : 1; drawHeroP(p, p.x, A.y + A.h - 60, .8, p.stun > 0 ? -1 : 0, S.t + p.i); g.globalAlpha = 1; circ(p.x, A.y + A.h - 18, 6, PC[p.slot]); }
     if (S.bossDead) txt(tr('Босс повержен!', 'Boss defeated!'), A.x + A.w / 2, A.y + A.h / 2, 44, C.hot, 'center', FD);
   },
   fmt(S, p) { return Math.round(p.sc); },

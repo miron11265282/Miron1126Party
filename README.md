@@ -28,4 +28,4 @@ python3 -m http.server 8765   # из корня репозитория
 node tests/t1_games.js        # все мини-игры ботами + целая вечеринка
 node tests/mksite.js          # скриншоты и docs/index.html
 ```
-Windows EXE собирает workflow «Windows EXE» (вкладка Actions → Run workflow, тег `v1.3.0`).
+Windows EXE собирает workflow «Windows EXE» (вкладка Actions → Run workflow, тег `v1.4.0`).

@@ -85,7 +85,7 @@ const HEROES = [
 ];
 const HERO_COST = [0, 0, 0, 0, 0, 0, 120, 150, 200, 250, 300, 400];
 function drawHero(id, x, y, s = 1, mood = 0, t = 0) {
-  const h = HEROES[id % HEROES.length]; g.save(); g.translate(x, y); g.scale(s, s);
+  const h = HEROES[id % HEROES.length] || HEROES[0]; g.save(); g.translate(x, y); g.scale(s, s); heroAnim(h, id, mood, t);
   const bob = SV.set.calm ? 0 : Math.sin(t * 6) * 1.5;
   shadow(0, 26, 20, 5);
   // тело
@@ -106,6 +106,7 @@ function drawHero(id, x, y, s = 1, mood = 0, t = 0) {
   if (h.hat === 'spiky') { P([[-14, hy - 4], [-10, hy - 20], [-4, hy - 10], [0, hy - 24], [5, hy - 10], [11, hy - 20], [14, hy - 4]], h.hair); }
   if (h.hat === 'bob') { g.fillStyle = h.hair; g.beginPath(); g.arc(0, hy - 1, 16.5, Math.PI * .9, Math.PI * 2.1); g.fill(); g.fillRect(-16.5, hy - 2, 6, 14); g.fillRect(10.5, hy - 2, 6, 14); }
   if (h.hat === 'beard') { g.fillStyle = h.hair; g.beginPath(); g.arc(0, hy + 4, 13, 0.1, Math.PI - 0.1); g.fill(); }
+  if (HAT_EXT[h.hat]) HAT_EXT[h.hat](h, hy);
   if (h.hat === 'puffs' || h.hat === 'ears') { g.fillStyle = h.hair; g.beginPath(); g.arc(0, hy - 3, 15.2, Math.PI * 1.1, -0.1); g.fill(); }
   // лицо: глаза — точки, рот зависит от настроения (1 радость, -1 грусть)
   const ex = h.hat === 'antenna' ? 6 : 5.5, ey = hy + 1;
@@ -114,8 +115,10 @@ function drawHero(id, x, y, s = 1, mood = 0, t = 0) {
   g.strokeStyle = C.ink; g.lineWidth = 2; g.beginPath();
   if (mood > 0) g.arc(0, ey + 4, 5, 0.2, Math.PI - 0.2); else if (mood < 0) g.arc(0, ey + 10, 4.5, Math.PI + 0.3, -0.3); else { g.moveTo(-3, ey + 7); g.lineTo(3, ey + 7); }
   if (h.hat !== 'beard') g.stroke();
+  if (COS_CUR) drawCos(COS_CUR, hy, bw, bh, t);
   g.restore();
 }
+const HAT_EXT = {}; let COS_CUR = null;
 
 function starW(x, y, r, col) { const pts = []; for (let i = 0; i < 10; i++) { const rr2 = i % 2 ? r * .42 : r, a = -Math.PI / 2 + i * Math.PI / 5; pts.push([x + Math.cos(a) * rr2, y + Math.sin(a) * rr2]); } P(pts, col || '#fff'); }
 

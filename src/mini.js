@@ -113,14 +113,14 @@ function laneFrame(S, p) {
   const b = p.box, dk = SV.set.dark;
   box(b.x, b.y, b.w, b.h, 20, dk ? '#262A31' : C.card);
   g.fillStyle = PC[p.slot]; rr(b.x, b.y, b.w, 6, 3); g.fill();
-  if (S.e.rows) { drawHero(p.hero, b.x + 40, b.y + b.h / 2 - 6, .8, 0, S.t); txt(fmtSc(S, p), b.x + 86, b.y + b.h / 2, 22, dk ? '#fff' : C.ink, 'left', FD); return; }
-  drawHero(p.hero, b.x + 32, b.y + 30, .55, p.fin ? 1 : 0, S.t + p.i);
+  if (S.e.rows) { drawHeroP(p, b.x + 40, b.y + b.h / 2 - 6, .8, 0, S.t); txt(fmtSc(S, p), b.x + 86, b.y + b.h / 2, 22, dk ? '#fff' : C.ink, 'left', FD); return; }
+  drawHeroP(p, b.x + 32, b.y + 30, .55, p.fin ? 1 : 0, S.t + p.i);
   if (p.bot) txt((p.nick || tr('Бот', 'Bot')) + ' ' + '★'.repeat(p.bot), b.x + 58, b.y + 30, 14, PC[p.slot], 'left', FT, 600); else drawNick(p, b.x + 58, b.y + 30, 14); playerMark(p.slot, b.x + 18, b.y + 14, 6);
   txt(fmtSc(S, p), b.x + b.w - 16, b.y + 30, 22, dk ? '#fff' : C.ink, 'right', FD);
 }
 function fmtSc(S, p) { return S.e.fmt ? S.e.fmt(S, p) : String(Math.round(p.sc)); }
 function sharedHud(S) {
-  const n = S.n; S.pl.forEach((p, i) => { const x = 40 + i * 170, y = 110; box(x, y - 20, 156, 40, 20, 'rgba(255,255,255,.85)'); drawHero(p.hero, x + 22, y - 2, .45, 0, S.t); txt(fmtSc(S, p), x + 140, y, 18, p.out ? C.soft : PC[p.slot], 'right', FD); if (p.out) line(x + 50, y, x + 140, y, C.soft, 2); });
+  const n = S.n; S.pl.forEach((p, i) => { const x = 40 + i * 170, y = 110; box(x, y - 20, 156, 40, 20, 'rgba(255,255,255,.85)'); drawHeroP(p, x + 22, y - 2, .45, 0, S.t); txt(fmtSc(S, p), x + 140, y, 18, p.out ? C.soft : PC[p.slot], 'right', FD); if (p.out) line(x + 50, y, x + 140, y, C.soft, 2); });
 }
 function introCard(S) {
   const dk = SV.set.dark, x = 220, y = 110, w = W - 440, h = 500;
@@ -145,7 +145,7 @@ function introCard(S) {
   S.pl.forEach((p, i) => {
     const px = x + 48 + i * 150, py = y + 420;
     box(px, py - 30, 136, 62, 18, p.ready ? PC[p.slot] : (dk ? '#2B3037' : '#E7E9EC'));
-    drawHero(p.hero, px + 28, py - 2, .5, p.ready ? 1 : 0, S.pt + i);
+    drawHeroP(p, px + 28, py - 2, .5, p.ready ? 1 : 0, S.pt + i);
     txt(p.bot ? tr('бот', 'bot') : (soloInput ? 'W / ↑ / ' + tr('клик', 'click') : KEYS[p.slot].name), px + 54, py - 8, 13, p.ready ? '#fff' : C.ink2, 'left', FT, 600);
     txt(p.ready ? tr('готов', 'ready') : tr('жми', 'press'), px + 54, py + 12, 13, p.ready ? '#fff' : C.soft, 'left', FT, 500);
   });
@@ -161,7 +161,7 @@ function endCard(S) {
     const p = S.pl[r.i], yy = y + 120 + k * 62;
     box(x + 30, yy - 26, w - 60, 52, 16, r.place === 1 ? '#FCE3CF' : '#ECEEF0');
     txt(r.place, x + 58, yy, 24, r.place === 1 ? C.hot : C.soft, 'center', FD);
-    drawHero(p.hero, x + 110, yy - 4, .55, r.place === 1 ? 1 : r.place === S.n ? -1 : 0, S.pt);
+    drawHeroP(p, x + 110, yy - 4, .55, r.place === 1 ? 1 : r.place === S.n ? -1 : 0, S.pt);
     txt(pname(p) + (p.bot ? '' : ' · P' + (p.slot + 1)), x + 146, yy, 18, C.ink, 'left', FT, 600);
     txt(fmtSc(S, p), x + w - 60, yy, 20, PC[p.slot], 'right', FD);
   });

@@ -97,9 +97,9 @@ function drawStats(P) {
   const cols = [['steps', tr('Прошёл', 'Walked')], ['earned', tr('Заработал', 'Earned')], ['stolen', tr('Забрал', 'Took')], ['lost', tr('Потерял', 'Lost')], ['wins', tr('Побед', 'Wins')], ['reds', tr('Красных', 'Reds')], ['used', tr('Предметов', 'Items')]];
   const x0 = cx - 430, cw = 92, y0 = 200; cols.forEach((c, j) => txt(c[1], x0 + 250 + j * cw, y0, 13, C.soft, 'center', FT, 600));
   const ord = P.ord || P.pl; const best = {}; cols.forEach(c => best[c[0]] = Math.max(...P.pl.map(p => p[c[0]] || 0)));
-  ord.forEach((p, i) => { const y = y0 + 40 + i * 78; box(x0, y - 6, 860, 66, 18, i % 2 ? '#fff' : '#F2F3F5'); drawHero(p.hero, x0 + 36, y + 30, .62, i === 0 ? 1 : 0, P.t); txt((i + 1) + '. ' + pname(p), x0 + 72, y + 18, 16, PC[p.slot], 'left', FD); txt(p.stars + '★ · ' + p.coins + '●', x0 + 72, y + 42, 13, C.ink2, 'left', FT, 600);
+  ord.forEach((p, i) => { const y = y0 + 40 + i * 78; box(x0, y - 6, 860, 66, 18, i % 2 ? '#fff' : '#F2F3F5'); drawHeroP(p, x0 + 36, y + 30, .62, i === 0 ? 1 : 0, P.t); txt((i + 1) + '. ' + pname(p), x0 + 72, y + 18, 16, PC[p.slot], 'left', FD); txt(p.stars + '★ · ' + p.coins + '●', x0 + 72, y + 42, 13, C.ink2, 'left', FT, 600);
     cols.forEach((c, j) => { const v = p[c[0]] || 0, top = v > 0 && v === best[c[0]]; if (top) circ(x0 + 250 + j * cw, y + 28, 20, '#FFE7D3'); txt(v, x0 + 250 + j * cw, y + 29, 20, top ? C.hot : C.ink, 'center', FD); }); });
-  if (P.t > .6) txt(tr('Действие — в меню', 'Action — back to menu'), cx, 600, 14, C.soft, 'center', FT, 500);
+  if (P.t > .6) txt(tr('Действие — в меню · P — фото', 'Action — back to menu · P — photo'), cx, 600, 14, C.soft, 'center', FT, 500);
 }
 
 // ---------- сохранение партии ----------
@@ -160,7 +160,7 @@ function showStory(note) {
   });
 }
 function storyStart(c) {
-  const ch = STORY[c], me = curProf(); SV.slotProf[0] = SV.cur; const heroes = [me.hero]; while (heroes.length < 4) { const h = ri(0, 11); if (!heroes.includes(h)) heroes.push(h); }
+  const ch = STORY[c], me = curProf(); SV.slotProf[0] = SV.cur; const heroes = [me.hero]; while (heroes.length < 4) { const h = ri(0, 23); if (!heroes.includes(h)) heroes.push(h); }
   slotNick.used = []; hidePlay();
   startParty({ board: ch.b, turns: 10, cost: 20, story: c, pl: heroes.map((h, i) => ({ slot: i, hero: h, bot: i ? ch.lv : 0, nick: i ? slotNick(i, true) : me.nick })) });
 }

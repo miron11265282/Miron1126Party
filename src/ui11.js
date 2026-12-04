@@ -15,7 +15,7 @@ function slotNick(i, isBot) {
 function badgeCanvas(b, size) { const c = document.createElement('canvas'); c.width = c.height = size * 2; const old = g; g = c.getContext('2d'); g.scale(size / 20, size / 20); IT[BADGES[b][0]](20, 20, .9); g = old; c.style.width = c.style.height = size + 'px'; return c; }
 function statPills() {
   const pr = curProf(), lv = level();
-  return `<div class="stat"><button class="pill me" id="m-me" title="${tr('Профиль', 'Profile')}"><span class="dot" style="background:${NICK_COLS[pr.col]}"></span><b>${esc(profName(pr))}</b></button><span class="pill">${tr('Уровень', 'Level')} <b>${lv.l}</b><i class="xpbar"><i style="width:${Math.round(lv.xp / lv.need * 100)}%"></i></i></span><span class="pill">${tr('Монеты', 'Coins')} <b>${SV.coins}</b></span></div>`;
+  return `<div class="stat"><button class="pill me" id="m-me" title="${tr('Профиль', 'Profile')}"><span class="dot" style="background:${NICK_COLS[pr.col]}"></span><b>${esc(profName(pr))}</b></button><span class="pill">${tr('Уровень', 'Level')} <b>${lv.l}</b><i class="xpbar"><i style="width:${Math.round(lv.xp / lv.need * 100)}%"></i></i></span><span class="pill">${tr('Монеты', 'Coins')} <b>${SV.coins}</b></span>${SV.chests ? `<button class="pill chest" id="m-chest">${tr('Сундук', 'Chest')} <b>${SV.chests}</b></button>` : ''}</div>`;
 }
 function showMain() {
   APP.screen = 'main';
@@ -40,6 +40,7 @@ function showMain() {
     r.querySelector('#m-ach').onclick = () => { SFX.ok(); showAch(); };
     r.querySelector('#m-hero').onclick = () => { SFX.ok(); showHeroes(); };
     r.querySelector('#m-set').onclick = () => { SFX.ok(); showSettings(); };
+    const mch = r.querySelector('#m-chest'); if (mch) mch.onclick = () => { showMain(); showChest(); };
   });
 }
 function useProfile(k) { SV.cur = k; SV.slotProf = SV.slotProf.map((x, j) => (j === 0 ? k : x === k ? -1 : x)); const pr = curProf(); SV.hero = pr.hero; SETUP.slots[0].hero = pr.hero; SETUP.slots.forEach((s, j) => { if (j && s.hero === pr.hero) s.hero = [0, 1, 2, 3, 4, 5, 6, 7].find(h => !SETUP.slots.some(o => o.hero === h)); }); save(); }
@@ -83,12 +84,14 @@ function showProfile(fresh) {
       <p class="lbl">${tr('Значок', 'Badge')} <span class="soft">${tr('новые — за уровни', 'more with levels')}</span></p><div class="bdg" id="bdg"></div>
       <p class="lbl">${tr('Рамка карточки', 'Card frame')}</p><div class="tabs wrap" id="frm"></div>
       <p class="lbl">${tr('Титул', 'Title')} <span class="soft">${tr('за достижения и уровни', 'from awards and levels')}</span></p><select class="nick wide" id="ttl"></select>
+      <p class="lbl">${tr('Вид на доске', 'Look on the board')} <span class="soft">${tr('шапки, одежда, питомцы, фишки', 'hats, outfits, pets, tokens')}</span></p>
+      <div class="pbtn" style="margin-top:0;flex-wrap:wrap"><button class="who" id="p-shop">${tr('Магазин', 'Shop')}${SV.chests ? ' · ' + tr('сундуков: ', 'chests: ') + SV.chests : ''}</button><button class="who" id="p-ed">${tr('Редактор героя', 'Hero editor')}</button><button class="who" id="p-col">${tr('Коллекция', 'Collection')}</button><label class="pcol">${tr('Цвет игрока', 'Player colour')} <input type="color" id="pcol" value="${p.pcol || PC_DEF[0]}"></label>${p.pcol ? `<button class="who" id="pcr">${tr('Сбросить', 'Reset')}</button>` : ''}</div>
       <div class="pbtn"><button class="go" id="ok">${tr('Готово', 'Done')}</button>${SV.profiles.length > 1 ? `<button class="who danger" id="del">${tr('Удалить профиль', 'Delete profile')}</button>` : ''}</div>
     </div>
   </div>`, r => {
-    const hc = r.querySelector('#hc'); const redrawHero = () => { hc.innerHTML = ''; hc.append(heroCanvas(p.hero, 110, 1)); };
+    const hc = r.querySelector('#hc'); const redrawHero = () => { hc.innerHTML = ''; hc.append(heroCanvas(p.hero, 110, 1, cosOf(p))); };
     redrawHero();
-    const cyc = d => { let h = p.hero; for (let k = 0; k < 12; k++) { h = (h + d + 12) % 12; if (SV.heroes.includes(h)) break; } p.hero = h; SV.hero = h; SETUP.slots[0].hero = h; save(); SFX.tick(); redrawHero(); };
+    const cyc = d => { let h = p.hero; for (let k = 0; k < HEROES.length; k++) { h = (h + d + HEROES.length) % HEROES.length; if (SV.heroes.includes(h)) break; } p.hero = h; SV.hero = h; SETUP.slots[0].hero = h; save(); SFX.tick(); redrawHero(); };
     r.querySelector('#hp').onclick = () => cyc(-1); r.querySelector('#hn2').onclick = () => cyc(1);
     const pn = r.querySelector('#pn'); pn.onkeydown = e => e.stopPropagation();
     pn.oninput = () => { p.nick = cleanNick(pn.value); save(); }; pn.onchange = () => { pn.value = p.nick; if (p.nick) { cnt('named'); ACH.check(); } };
@@ -106,6 +109,8 @@ function showProfile(fresh) {
     ttl.onchange = () => { p.title = ttl.value; save(); SFX.tick(); };
     r.querySelector('#ok').onclick = () => { if (!p.nick) { pn.focus(); pn.classList.add('need'); SFX.bad(); return; } SFX.ok(); showMain(); };
     r.querySelector('#sw').onclick = () => { SFX.tick(); showWho(); };
+    r.querySelector('#p-shop').onclick = () => { SFX.ok(); showShop(); }; r.querySelector('#p-ed').onclick = () => { SFX.ok(); showEditor(); }; r.querySelector('#p-col').onclick = () => { SFX.ok(); showCollection(); };
+    const pc = r.querySelector('#pcol'); pc.onchange = () => { p.pcol = pc.value; cnt('pcol'); save(); ACH.check(); SFX.tick(); showProfile(); }; const pcr = r.querySelector('#pcr'); if (pcr) pcr.onclick = () => { p.pcol = ''; save(); showProfile(); };
     const del = r.querySelector('#del'); if (del) del.onclick = () => {
       if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = tr('Точно? Ещё раз', 'Sure? Click again'); return; }
       const k = SV.cur; SV.profiles.splice(k, 1); SV.slotProf = SV.slotProf.map(x => (x === k ? -1 : x > k ? x - 1 : x)); SV.cur = 0; useProfile(0); SFX.bad(); showWho();
@@ -138,7 +143,7 @@ function saveKeys() { syncSolo(); KEYS.forEach(k => k.name = keyLabel(k)); SV.ke
 function showSettings(tab) {
   APP.screen = 'set'; const s = SV.set; tab = tab || 'main';
   const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
-  const body = tab === 'main' ? `<div class="set">
+  const body = tab === 'radio' ? radioBody() : tab === 'main' ? `<div class="set">
     <label>${tr('Язык', 'Language')}<span class="tabs"><button class="tab" data-l="ru" aria-pressed="${LANG === 'ru'}">RU</button><button class="tab" data-l="en" aria-pressed="${LANG === 'en'}">EN</button></span></label>
     <label>${tr('Тёмная тема', 'Dark theme')}<input type="checkbox" data-s="dark" ${s.dark ? 'checked' : ''}></label>
     <label>${tr('Звуки', 'Sounds')}<input type="range" id="vol" min="0" max="1" step=".05" value="${s.vol}"></label>
@@ -155,9 +160,10 @@ function showSettings(tab) {
   <div class="rebind">${KEYS.map((k, i) => `<div style="border-top-color:${PC[i]}"><b>P${i + 1}</b>${['l', 'r', 'a'].map(d => `<span class="lbl">${{ l: tr('Влево', 'Left'), r: tr('Вправо', 'Right'), a: tr('Действие', 'Action') }[d]}</span><button class="kb" data-p="${i}" data-d="${d}">${codeName(k[d][0])}</button>`).join('')}
     <span class="lbl">${tr('Геймпад', 'Gamepad')}</span><select class="nick" data-pad="${i}" aria-label="${tr('Геймпад игрока ', 'Gamepad for player ')}${i + 1}"><option value="-1">${tr('Авто', 'Auto')} (${i + 1})</option>${[0, 1, 2, 3].map(j => `<option value="${j}" ${SV.pads[i] === j ? 'selected' : ''}>${tr('Геймпад ', 'Gamepad ')}${j + 1}${pads.some(p => p.index === j) ? ' ✓' : ''}</option>`).join('')}</select></div>`).join('')}</div>
   <div style="display:flex;gap:12px;margin-top:18px;align-items:center"><button class="who" id="kdef">${tr('Вернуть клавиши как было', 'Restore default keys')}</button><span class="soft">${tr('Подключено геймпадов: ', 'Gamepads connected: ')}${pads.length}</span></div>`;
-  screen(`<div class="top"><button class="back" data-back>← ${tr('Меню', 'Menu')}</button><h2>${tr('Настройки', 'Settings')}</h2><span class="sp"></span><div class="tabs"><button class="tab" data-t="main" aria-pressed="${tab === 'main'}">${tr('Общие', 'General')}</button><button class="tab" data-t="keys" aria-pressed="${tab === 'keys'}">${tr('Клавиши и геймпады', 'Keys & gamepads')}</button></div></div>${body}`, r => {
+  screen(`<div class="top"><button class="back" data-back>← ${tr('Меню', 'Menu')}</button><h2>${tr('Настройки', 'Settings')}</h2><span class="sp"></span><div class="tabs"><button class="tab" data-t="main" aria-pressed="${tab === 'main'}">${tr('Общие', 'General')}</button><button class="tab" data-t="keys" aria-pressed="${tab === 'keys'}">${tr('Клавиши и геймпады', 'Keys & gamepads')}</button><button class="tab" data-t="radio" aria-pressed="${tab === 'radio'}">${tr('Радио', 'Radio')}</button></div></div>${body}`, r => {
     r.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { SFX.tick(); showSettings(b.dataset.t); });
-    if (tab === 'main') {
+    if (tab === 'radio') radioWire(r);
+    else if (tab === 'main') {
       r.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { if (LANG !== b.dataset.l) cnt('lang'); s.lang = LANG = b.dataset.l; document.documentElement.lang = LANG; ACH.check(); save(); showSettings(); });
       r.querySelectorAll('[data-s]').forEach(c => c.onchange = () => { s[c.dataset.s] = c.checked; applyLook(); save(); if (c.dataset.s === 'voice' && c.checked) speak(tr('Привет! Я ведущий вечеринки.', 'Hi! I am the party host.')); });
       r.querySelector('#vol').oninput = e => { s.vol = +e.target.value; AU.vol(s.vol); save(); };

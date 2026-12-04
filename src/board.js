@@ -254,7 +254,7 @@ function partyDraw() {
   });
   // фишки
   const ord = [...P.pl].sort((a, b) => a.oy - b.oy);
-  for (const p of ord) { const me = p === curP(); if (me && !SV.set.calm) circ(p.ox, p.oy + 2, 26 + Math.sin(P.t * 6) * 3, null, PC[p.slot], 3); drawHero(p.hero, p.ox, p.oy - 22, .7, 0, P.t + p.i); circ(p.ox, p.oy + 6, 6, PC[p.slot], '#fff', 2); playerMark(p.slot, p.ox, p.oy + 6, 5); }
+  for (const p of ord) { const me = p === curP(); if (me && !SV.set.calm) circ(p.ox, p.oy + 2, 26 + Math.sin(P.t * 6) * 3, null, PC[p.slot], 3); drawHeroP(p, p.ox, p.oy - 22, .7, 0, P.t + p.i); const cz = profOfP(p) && cosOf(profOfP(p)); drawToken(cz ? cz.token : 'circle', p.ox, p.oy + 6, PC[p.slot]); playerMark(p.slot, p.ox, p.oy + 6, 5); if (cz && cz.pet) drawPet(cz.pet, p.ox + 24, p.oy + 2, P.t + p.i); }
   for (const p of ord) { g.globalAlpha = .92; g.font = `600 12px ${FT}`; const nw = g.measureText(pname(p)).width + 14; box(p.ox - nw / 2, p.oy - 66, nw, 20, 10, '#fff'); g.globalAlpha = 1; txt(pname(p), p.ox, p.oy - 56, 12, PC[p.slot], 'center', FT, 600); }
   fxDraw(); g.restore();
   partyHud(); miniMap(P); partyPanels();
@@ -262,10 +262,11 @@ function partyDraw() {
 function partyHud() {
   const P = PT; const pos = [[16, 16], [W - 276, 16], [16, H - 92], [W - 276, H - 92]];
   P.pl.forEach((p, i) => { const [x, y] = pos[i], me = p === curP();
-    box(x, y, 260, 76, 20, me ? '#fff' : 'rgba(245,246,247,.92)', me ? PC[p.slot] : null, 3); const pf = !p.bot && slotProfile(p.slot); if (pf) drawFrame(pf.frame, x + 3, y + 3, 254, 70, 17, NICK_COLS[pf.col]); drawHero(p.hero, x + 38, y + 38, .62, 0, P.t + i); playerMark(p.slot, x + 16, y + 14, 6);
+    box(x, y, 260, 76, 20, me ? '#fff' : 'rgba(245,246,247,.92)', me ? PC[p.slot] : null, 3); const pf = !p.bot && slotProfile(p.slot); if (pf) drawFrame(pf.frame, x + 3, y + 3, 254, 70, 17, NICK_COLS[pf.col]); drawHeroP(p, x + 38, y + 38, .62, 0, P.t + i); playerMark(p.slot, x + 16, y + 14, 6);
     if (p.bot) txt(pname(p), x + 72, y + 22, 14, C.ink2, 'left', FT, 600); else drawNick(p, x + 72, y + 22, 14);
     IT.star(x + 84, y + 50, .7); txt(p.stars, x + 100, y + 51, 20, C.ink, 'left', FD); IT.coin(x + 150, y + 50, .6); txt(p.coins, x + 164, y + 51, 20, C.ink, 'left', FD);
     p.items.forEach((id, k) => { const it = ITEMS.find(z => z.id === id); box(x + 212 - k * 0, y + 8 + k * 21, 38, 19, 9, '#ECEEF0'); IT[it.icon](x + 231, y + 17.5 + k * 21, .4); });
+    if (pf && pf.cos && pf.cos.stickers) pf.cos.stickers.forEach((sk, k) => { if (IT[sk]) IT[sk](x + 248 - k * 16, i < 2 ? y + 70 : y + 6, .32); });
     if (pf && pf.title) txt('«' + pf.title + '»', x + 130, i < 2 ? y + 90 : y - 10, 12, C.ink2, 'center', FT, 600);
     g.font = `600 ${SV.set.big ? 17 : 14}px ${FT}`; const nw = g.measureText(pname(p)).width + (pf && pf.badge >= 0 ? (SV.set.big ? 21 : 18) : 0); txt(p.bot ? tr('бот', 'bot') + ' ' + p.bot : 'P' + (p.slot + 1), x + 78 + nw, y + 22, 11, p.bot ? C.soft : PC[p.slot], 'left', FT, 600);
   });
@@ -296,14 +297,14 @@ function partyPanels() {
     [...P.offer, null].forEach((it, i) => { const x = cx - 380 + i * 190, sel = i === P.sel; box(x, 286, 180, 190, 18, sel ? PC[p.slot] : '#ECEEF0'); if (!it) { txt(tr('Уйти', 'Leave'), x + 90, 380, 18, sel ? '#fff' : C.ink, 'center', FD); return; }
       IT[it.icon](x + 90, 326, 1.2); txt(tr(it.n[0], it.n[1]), x + 90, 372, 14, sel ? '#fff' : C.ink, 'center', FT, 600); wrapText(tr(it.d[0], it.d[1]), x + 90, 398, 160, 12, sel ? '#fff' : C.soft, 15, 'center'); txt(price(it) + ' ●', x + 90, 452, 18, sel ? '#fff' : (p.coins >= price(it) ? C.ink : '#E5484D'), 'center', FD); }); }
   if (P.st === 'duelPick') { const opp = P.pl.filter(q => q !== p); panel(cx - 300, 250, 600, 220); txt(tr('Дуэль! С кем?', 'Duel! Against whom?'), cx, 290, 24, C.ink, 'center', FD); txt(tr('Победитель заберёт до 10 монет', 'The winner takes up to 10 coins'), cx, 322, 15, C.soft, 'center', FT, 500);
-    opp.forEach((o, i) => { const x = cx - (opp.length * 150) / 2 + i * 150 + 5, sel = i === P.sel; box(x, 345, 140, 105, 18, sel ? PC[o.slot] : '#ECEEF0'); drawHero(o.hero, x + 70, 385, .7, 0, P.t); txt(o.coins + ' ●', x + 70, 432, 15, sel ? '#fff' : C.ink, 'center', FD); }); }
+    opp.forEach((o, i) => { const x = cx - (opp.length * 150) / 2 + i * 150 + 5, sel = i === P.sel; box(x, 345, 140, 105, 18, sel ? PC[o.slot] : '#ECEEF0'); drawHeroP(o, x + 70, 385, .7, 0, P.t); txt(o.coins + ' ●', x + 70, 432, 15, sel ? '#fff' : C.ink, 'center', FD); }); }
   if (P.st === 'bonus') { const b = P.bonus[P.bi]; panel(cx - 320, 210, 640, 300); txt(tr('Бонусные звёзды', 'Bonus stars') + ' ' + (P.bi + 1) + '/3', cx, 250, 16, C.soft, 'center', FT, 600); txt(tr(b.k[1][0], b.k[1][1]), cx, 296, 32, C.ink, 'center', FD); txt(tr(b.k[2][0], b.k[2][1]), cx, 336, 16, C.ink2, 'center', FT, 500);
-    if (P.t > 1) b.w.forEach((p, i) => { const x = cx + (i - (b.w.length - 1) / 2) * 120; drawHero(p.hero, x, 420, 1, 1, P.t); IT.star(x + 34, 380, .8); }); if (P.t > 1 && !b.w.length) txt(tr('Никто', 'Nobody'), cx, 420, 22, C.soft, 'center', FD); }
+    if (P.t > 1) b.w.forEach((p, i) => { const x = cx + (i - (b.w.length - 1) / 2) * 120; drawHeroP(p, x, 420, 1, 1, P.t); IT.star(x + 34, 380, .8); }); if (P.t > 1 && !b.w.length) txt(tr('Никто', 'Nobody'), cx, 420, 22, C.soft, 'center', FD); }
   if (P.st === 'end') { if (!P.ord) P.ord = partyFinish(); g.fillStyle = 'rgba(21,23,27,.4)'; g.fillRect(0, 0, W, H); panel(cx - 380, 120, 760, 480);
     const w = P.ord[0]; txt(P.teams ? tr('Победила команда', 'Winning team') : tr('Победитель', 'Winner'), cx, 170, 18, C.soft, 'center', FT, 600); txt(P.teams ? P.pl.filter(q => q.team === w.team).map(pname).join(' + ') : pname(w), cx, 214, P.teams ? 32 : 40, PC[w.slot], 'center', FD);
-    const podium = [[1, 0, 140], [0, -1, 100], [2, 1, 70], [3, 2, 40]]; P.ord.forEach((p, i) => { const pl = [0, -1, 1, 2][i], x = cx + pl * 170, hh = [150, 110, 80, 50][i]; box(x - 70, 560 - hh, 140, hh, 14, i === 0 ? C.hot : '#ECEEF0'); txt(i + 1, x, 560 - hh + 30, 30, i === 0 ? '#fff' : C.soft, 'center', FD); drawHero(p.hero, x, 560 - hh - 40, 1.2, i === 0 ? 1 : i === P.ord.length - 1 ? -1 : 0, P.t);
+    const podium = [[1, 0, 140], [0, -1, 100], [2, 1, 70], [3, 2, 40]]; P.ord.forEach((p, i) => { const pl = [0, -1, 1, 2][i], x = cx + pl * 170, hh = [150, 110, 80, 50][i]; box(x - 70, 560 - hh, 140, hh, 14, i === 0 ? C.hot : '#ECEEF0'); txt(i + 1, x, 560 - hh + 30, 30, i === 0 ? '#fff' : C.soft, 'center', FD); drawHeroP(p, x, 560 - hh - 40, 1.2, i === 0 ? 1 : i === P.ord.length - 1 ? -1 : 0, P.t);
       txt(p.stars + '★  ' + p.coins + '●', x, 560 - hh + 64, 14, i === 0 ? '#fff' : C.ink2, 'center', FT, 600); });
-    if (P.t > 2) txt(tr('Действие — статистика', 'Action — statistics'), cx, 584, 14, C.soft, 'center', FT, 500); }
+    if (P.t > 2) txt(tr('Действие — статистика · P — фото', 'Action — statistics · P — photo'), cx, 584, 14, C.soft, 'center', FT, 500); }
   if (P.st === 'stats') drawStats(P);
   drawTip(P);
 }

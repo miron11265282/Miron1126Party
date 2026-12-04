@@ -7,7 +7,7 @@ const MED = ['', '#B87333', '#9AA1AB', '#F2B705'];
 const ARCADE_COST = 2;
 let SETUP = { n: 1, slots: [{ hero: 0, bot: 0 }, { hero: 1, bot: 2 }, { hero: 2, bot: 2 }, { hero: 3, bot: 2 }], board: 0, turns: 20, cost: 20, mode: 'party' };
 
-function heroCanvas(id, size, mood) { const c = document.createElement('canvas'); c.width = c.height = size * 2; const old = g; g = c.getContext('2d'); g.scale(size / 55, size / 55); drawHero(id, 55, 64, 1.2, mood || 0, 0); g = old; return c; }
+function heroCanvas(id, size, mood, cos) { const c = document.createElement('canvas'); c.width = c.height = size * 2; const old = g; g = c.getContext('2d'); g.scale(size / 55, size / 55); COS_CUR = cos || null; drawHero(id, 55, 64, 1.2, mood || 0, 0); COS_CUR = null; g = old; return c; }
 function screen(html, after) {
   const r = $ui(); r.innerHTML = `<div class="scr"><div class="in">${html}</div></div>`; after && after(r); const f = r.querySelector('[autofocus]') || r.querySelector('button'); f && f.focus({ preventScroll: true });
   r.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { SFX.tick(); APP.goMenu(); });
@@ -33,7 +33,7 @@ function showSetup() {
         d.innerHTML = `<span class="lbl">${human ? 'P' + (i + 1) + ' · ' + KEYS[i].name : tr('Бот', 'Bot')}</span>`;
         const row = document.createElement('div'); row.className = 'row';
         const pv = document.createElement('button'), nx = document.createElement('button'); pv.className = nx.className = 'sq'; pv.textContent = '‹'; nx.textContent = '›'; pv.setAttribute('aria-label', tr('Предыдущий герой', 'Previous hero')); nx.setAttribute('aria-label', tr('Следующий герой', 'Next hero'));
-        const cyc = dir => { let h = s.hero; for (let k = 0; k < 12; k++) { h = (h + dir + 12) % 12; if (own.includes(h) && !SETUP.slots.some((o, j) => j !== i && o.hero === h)) break; } s.hero = h; const sp = i < SETUP.n && slotProfile(i); if (sp) { sp.hero = h; save(); } SFX.tick(); draw(); };
+        const cyc = dir => { let h = s.hero; for (let k = 0; k < HEROES.length; k++) { h = (h + dir + HEROES.length) % HEROES.length; if (own.includes(h) && !SETUP.slots.some((o, j) => j !== i && o.hero === h)) break; } s.hero = h; const sp = i < SETUP.n && slotProfile(i); if (sp) { sp.hero = h; save(); } SFX.tick(); draw(); };
         pv.onclick = () => cyc(-1); nx.onclick = () => cyc(1);
         row.append(pv, heroCanvas(s.hero, 60), nx); d.append(row);
         if (human) {
@@ -121,11 +121,11 @@ function modal(t, s) { const m = document.createElement('div'); m.className = 'm
 // ---------- герои ----------
 function showHeroes() {
   screen(`<div class="top"><button class="back" data-back>← ${tr('Меню', 'Menu')}</button><h2>${tr('Герои', 'Heroes')}</h2><span class="sp"></span><span class="pill">${tr('Монеты', 'Coins')} <b>${SV.coins}</b></span></div>
-  <p class="lead" style="margin-bottom:18px">${tr('Выбери своего героя для аркады. Новых открывают за монеты.', 'Pick your arcade hero. Unlock new ones with coins.')}</p><div class="heroes" id="hs"></div>`, r => {
+  <p class="lead" style="margin-bottom:18px">${tr('Выбери своего героя для аркады. Новых открывают за монеты.', 'Pick your arcade hero. Unlock new ones with coins.')}</p><div class="scroll"><div class="heroes" id="hs"></div></div>`, r => {
     const fill = () => { const hs = r.querySelector('#hs'); hs.innerHTML = ''; HEROES.forEach((h, i) => { const own = SV.heroes.includes(i); const b = document.createElement('button'); b.className = 'hero'; b.setAttribute('aria-pressed', SV.hero === i);
-      b.append(heroCanvas(i, 55, SV.hero === i ? 1 : 0)); const n = document.createElement('span'); n.textContent = tr(h.n[0], h.n[1]); b.append(n); const s = document.createElement('small'); s.textContent = own ? (SV.hero === i ? tr('выбран', 'selected') : tr('открыт', 'unlocked')) : HERO_COST[i] + tr(' монет', ' coins'); b.append(s);
-      if (!own) b.style.opacity = .6;
-      b.onclick = () => { if (own) { SV.hero = curProf().hero = i; SETUP.slots[0].hero = i; ACH.check(); save(); SFX.ok(); fill(); return; } if (SV.coins >= HERO_COST[i]) { SV.coins -= HERO_COST[i]; SV.heroes.push(i); SV.hero = curProf().hero = i; SETUP.slots[0].hero = i; ACH.check(); save(); SFX.star(); showHeroes(); } else { SFX.bad(); modal(tr('Пока не хватает', 'Not yet'), tr('Нужно ', 'You need ') + HERO_COST[i] + tr(' монет. Сейчас: ', ' coins. You have: ') + SV.coins + '.'); } };
+      b.append(heroCanvas(i, 55, SV.hero === i ? 1 : 0)); const n = document.createElement('span'); n.textContent = tr(h.n[0], h.n[1]); b.append(n); const s = document.createElement('small'); s.textContent = own ? (SV.hero === i ? tr('выбран', 'selected') : tr('открыт', 'unlocked')) : h.custom ? tr('создать в редакторе', 'make in the editor') : HERO_COST[i] + tr(' монет', ' coins'); b.append(s);
+      if (!own) b.classList.add('lock');
+      b.onclick = () => { if (h.custom && !own) { SFX.ok(); showEditor(); return; } if (own) { SV.hero = curProf().hero = i; SETUP.slots[0].hero = i; ACH.check(); save(); SFX.ok(); fill(); return; } if (SV.coins >= HERO_COST[i]) { SV.coins -= HERO_COST[i]; SV.heroes.push(i); SV.hero = curProf().hero = i; SETUP.slots[0].hero = i; ACH.check(); save(); SFX.star(); showHeroes(); } else { SFX.bad(); modal(tr('Пока не хватает', 'Not yet'), tr('Нужно ', 'You need ') + HERO_COST[i] + tr(' монет. Сейчас: ', ' coins. You have: ') + SV.coins + '.'); } };
       hs.append(b); }); };
     fill();
   });

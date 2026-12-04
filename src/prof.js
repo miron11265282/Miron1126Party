@@ -40,6 +40,7 @@ function profInit() {
   if (SV.cur == null || !SV.profiles[SV.cur]) SV.cur = 0;
   SV.slotProf = SV.slotProf || [SV.cur, -1, -1, -1]; SV.botNicks = SV.botNicks || ['', '', '', ''];
   SV.ach = SV.ach || {}; SV.cnt = SV.cnt || {}; SV.titles = SV.titles || []; SV.frames = SV.frames || ['none', 'thin']; SV.badges = SV.badges || [0, 1, 2, 3];
+  SV.own = SV.own || {}; SV.chests = SV.chests || 0; if (typeof applyCustom === 'function') { applyCustom(); SV.profiles.forEach(cosOf); }
   SV.keys = SV.keys || null; SV.pads = SV.pads || [-1, -1, -1, -1];
   if (SV.keys) SV.keys.forEach((k, i) => { if (k && KEYS[i]) Object.assign(KEYS[i], k); });
 }
