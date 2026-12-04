@@ -21,7 +21,7 @@ function showSetup() {
   screen(`<div class="top"><button class="back" data-back>← ${tr('Меню', 'Menu')}</button><h2>${tr('Вечеринка', 'Party')}</h2><span class="sp"></span><span class="lbl">${tr('Людей за клавиатурой', 'Humans')}</span><div class="tabs" id="hn">${[1, 2, 3, 4].map(n => `<button class="tab" data-n="${n}" aria-pressed="${SETUP.n === n}">${n}</button>`).join('')}</div></div>
   <div class="slots" id="slots"></div>
   <p class="lbl" style="margin:16px 0 8px">${tr('Доска', 'Board')}</p><div class="boards" id="bds">${BOARDS.map((b, i) => `<button class="bd" data-b="${i}" aria-pressed="${SETUP.board === i}" style="border-color:${b.col || WORLDS[b.world].col}">${tr(b.n[0], b.n[1])}</button>`).join('')}</div>
-  <div class="opts"><span class="lbl">${tr('Режим', 'Mode')}</span><div class="tabs" id="md">${[['party', tr('Обычная', 'Classic')], ['teams', tr('2 на 2', '2 vs 2')], ['minis', tr('Только мини-игры', 'Mini-games only')]].map(m => `<button class="tab" data-m="${m[0]}" aria-pressed="${SETUP.mode === m[0]}">${m[1]}</button>`).join('')}</div>
+  <div class="opts"><span class="lbl">${tr('Режим', 'Mode')}</span><div class="tabs" id="md">${[['party', tr('Обычная', 'Classic')], ['teams', tr('2 на 2', '2 vs 2')], ['minis', tr('Только мини-игры', 'Mini-games only')], ['city', tr('Город', 'City') + ' ✦']].map(m => `<button class="tab" data-m="${m[0]}" aria-pressed="${SETUP.mode === m[0]}">${m[1]}</button>`).join('')}</div>
   <span class="lbl">${tr('Ходов', 'Turns')}</span><div class="tabs" id="tn">${[5, 10, 20, 30].map(n => `<button class="tab" data-t="${n}" aria-pressed="${SETUP.turns === n}" title="${n === 5 ? tr('Быстрая вечеринка', 'Quick party') : ''}">${n}${n === 5 ? ' ⚡' : ''}</button>`).join('')}</div>
   <span class="lbl">${tr('Звезда', 'Star')}</span><div class="tabs" id="sc">${[10, 20, 30].map(n => `<button class="tab" data-c="${n}" aria-pressed="${SETUP.cost === n}">${n}</button>`).join('')}</div></div>
   <div class="opts" style="margin-top:14px"><span class="soft" id="mdh"></span><span class="sp"></span><button class="go" id="go">${tr('Начать', 'Start')}</button></div>`, r => {
@@ -67,12 +67,13 @@ function showSetup() {
     r.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { SETUP.n = +b.dataset.n; r.querySelectorAll('[data-n]').forEach(x => x.setAttribute('aria-pressed', x === b)); SFX.tick(); draw(); });
     r.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { SETUP.board = +b.dataset.b; r.querySelectorAll('[data-b]').forEach(x => x.setAttribute('aria-pressed', x === b)); SFX.tick(); });
     r.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { SETUP.turns = +b.dataset.t; r.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-pressed', x === b)); SFX.tick(); });
-    const hint = () => { r.querySelector('#mdh').textContent = { party: tr('Доска, звёзды и мини-игра после каждого раунда.', 'Board, stars and a mini-game after every round.'), teams: tr('P1 и P2 против P3 и P4 всю партию. Побеждает команда с большим числом звёзд.', 'P1 & P2 against P3 & P4 all game. The team with more stars wins.'), minis: tr('Без доски: 10 мини-игр подряд, очки 4 / 2 / 1.', 'No board: 10 mini-games in a row, 4 / 2 / 1 points.') }[SETUP.mode]; r.querySelectorAll('#tn button, #sc button, #bds button').forEach(b => b.disabled = SETUP.mode === 'minis'); };
+    const hint = () => { r.querySelector('#mdh').textContent = { party: tr('Доска, звёзды и мини-игра после каждого раунда.', 'Board, stars and a mini-game after every round.'), teams: tr('P1 и P2 против P3 и P4 всю партию. Побеждает команда с большим числом звёзд.', 'P1 & P2 against P3 & P4 all game. The team with more stars wins.'), minis: tr('Без доски: 10 мини-игр подряд, очки 4 / 2 / 1.', 'No board: 10 mini-games in a row, 4 / 2 / 1 points.'), city: tr('Объёмный город: покупай участки с мини-играми, строй дома и башни. Гость платит аренду или бросает вызов в твоей игре. Побеждает самый богатый.', 'A 3D city: buy lots with mini-games, build houses and towers. Guests pay rent or challenge you in your game. The richest wins.') }[SETUP.mode]; r.querySelectorAll('#tn button, #sc button, #bds button').forEach(b => b.disabled = SETUP.mode === 'minis' || (SETUP.mode === 'city' && !b.dataset.t)); };
     hint();
     r.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { SETUP.mode = b.dataset.m; r.querySelectorAll('[data-m]').forEach(x => x.setAttribute('aria-pressed', x === b)); SFX.tick(); hint(); });
     r.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { SETUP.cost = +b.dataset.c; r.querySelectorAll('[data-c]').forEach(x => x.setAttribute('aria-pressed', x === b)); SFX.tick(); });
     r.querySelector('#go').onclick = () => { SFX.go(); const pl = SETUP.slots.map((s, i) => ({ slot: i, hero: s.hero, bot: i < SETUP.n ? 0 : s.bot, nick: slotNick(i, i >= SETUP.n) }));
       if (SETUP.mode === 'minis') { startMarathon(pl, 10); return; }
+      if (SETUP.mode === 'city') { startCity(pl, Math.min(SETUP.turns, 20)); return; }
       if (SETUP.turns === 5) cnt('quick'); if (SETUP.mode === 'teams') cnt('teamParty');
       hidePlay(); startParty({ board: SETUP.board, turns: SETUP.turns, cost: SETUP.cost, teams: SETUP.mode === 'teams', pl }); };
   });
@@ -161,7 +162,8 @@ function loop(ts) {
   const dt = Math.min(.05, (ts - last) / 1000 || .016); last = ts; frameBegin();
   if (APP.paused) { requestAnimationFrame(loop); return; }
   if (APP.scene === 'menu') { readInputs(); menuDraw(dt); }
-  else if (APP.scene === 'mini' && MG) { miniUpdate(dt); if (MG) miniDraw(); else if (PT) partyDraw(); }
+  else if (APP.scene === 'mini' && MG) { miniUpdate(dt); if (MG) miniDraw(); else if (PT) partyDraw(); else if (CT) cityDraw(); }
+  else if (APP.scene === 'city' && CT) { cityUpdate(dt); if (CT && APP.scene === 'city') cityDraw(); else if (MG) miniDraw(); }
   else if (APP.scene === 'party' && PT) { partyUpdate(dt); if (PT && APP.scene === 'party') partyDraw(); else if (MG) miniDraw(); }
   MOUSE.click = false; anyPress = null;
   requestAnimationFrame(loop);
