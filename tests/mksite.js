@@ -1,0 +1,23 @@
+// Делает скриншоты и страницу docs/index.html из списка мини-игр
+const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
+(async () => {
+  const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+  await pg.goto('http://localhost:8765/docs/play/index.html'); await pg.waitForFunction(() => window.__party); await pg.waitForTimeout(500);
+  const D = path.join(__dirname, '../docs/img');
+  const shot = async n => { await pg.waitForTimeout(120); const buf = await pg.screenshot({ type: 'jpeg', quality: 82 }); fs.writeFileSync(path.join(D, n + '.jpg'), buf); };
+  await shot('menu');
+  await pg.evaluate(() => { document.getElementById('ui').innerHTML = ''; startParty({ board: 1, turns: 20, pl: [0, 1, 2, 3].map(i => ({ slot: i, hero: [0, 1, 4, 6][i], bot: 2 })) }); for (let f = 0; f < 60 * 30; f++) { partyUpdate(1 / 60); if (PT.st === 'roll' && PT.cur === 1) break; } for (let f = 0; f < 20; f++) partyUpdate(1 / 60); });
+  await shot('board');
+  for (const id of ['c_burger', 'p_unscrew', 's_trace', 'c_chop', 'p_magnet', 'm_courier']) {
+    await pg.evaluate(id => { PT = null; APP.scene = 'mini'; startMini(GAMES.find(g => g.id === id), [0, 1, 2, 3].map(i => ({ slot: i, hero: [0, 1, 4, 6][i], bot: 1 + i % 3 })), { onEnd: () => {} }); for (let f = 0; f < 60 * 7.5; f++) miniUpdate(1 / 60); }, id);
+    await shot('g_' + id);
+  }
+  const games = await pg.evaluate(() => GAMES.map(g => ({ id: g.id, w: g.world, n: g.name[0], h: g.how[0] })));
+  const worlds = await pg.evaluate(() => WORLDS);
+  await b.close();
+  const by = {}; games.forEach(g => (by[g.w] = by[g.w] || []).push(g));
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const list = Object.keys(worlds).map(w => `<section class="w"><h3><i style="background:${worlds[w].col}"></i>${worlds[w].n[0]} <span>${by[w].length}</span></h3><ul>${by[w].map(g => `<li><b>${esc(g.n)}</b><span>${esc(g.h)}</span></li>`).join('')}</ul></section>`).join('');
+  const html = fs.readFileSync(path.join(__dirname, 'site.tpl.html'), 'utf8').replace('<!--LIST-->', list).replace(/<!--N-->/g, games.length);
+  fs.writeFileSync(path.join(__dirname, '../docs/index.html'), html); console.log('site ok', games.length);
+})();

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Miron1126Party</title>
+<meta name="description" content="Вечеринка на 1–4 игроков: доска, кубик, звёзды и 60 мини-игр из миров PhoneLogy, Кухни и Signal Lost.">
+<meta name="theme-color" content="#E7E9EC">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2315171B'/%3E%3Ccircle cx='32' cy='32' r='14' fill='%23F2700C'/%3E%3C/svg%3E">
+<style>
+/*FONTS*/
+:root{--bg:#E7E9EC;--card:#F5F6F7;--ink:#15171B;--ink2:#2E333A;--soft:#5F6670;--line:#C9CDD3;--hot:#F2700C;--disp:'Unbounded','Golos Text',system-ui,sans-serif;--txt:'Golos Text',system-ui,sans-serif;--sc:1}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 var(--txt);-webkit-font-smoothing:antialiased;overflow:hidden;user-select:none;-webkit-user-select:none}
+body.dark{color-scheme:dark;--bg:#15171B;--card:#22262C;--ink:#F5F6F7;--ink2:#D5D9DF;--soft:#9AA1AB;--line:#3A4048}
+#stage{position:fixed;inset:0;display:grid;place-items:center}
+#cv{display:block;touch-action:none}
+#ui{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none}
+#ui>.scr{pointer-events:auto;width:calc(1280px*var(--sc));height:calc(720px*var(--sc));position:relative;overflow:hidden}
+.in{position:absolute;left:0;top:0;width:1280px;height:720px;transform:scale(var(--sc));transform-origin:0 0;padding:44px 56px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.pill b,.cab span{font-variant-numeric:tabular-nums}
+h1,h2{text-wrap:balance}
+.cab b{overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+/* главное меню: огромное бледное слово сзади, как на сайтах студии */
+.wall{position:absolute;left:-14px;bottom:-60px;font:800 300px/1 var(--disp);letter-spacing:-.06em;color:rgba(21,23,27,.055);white-space:nowrap;pointer-events:none}
+body.dark .wall{color:rgba(255,255,255,.05)}
+.logo{font:800 15px var(--disp);letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.logo i{width:22px;height:22px;border-radius:7px;background:var(--ink);display:grid;place-items:center}
+.logo i:after{content:"";width:10px;height:10px;border-radius:50%;background:var(--hot)}
+h1{font:800 92px/.92 var(--disp);letter-spacing:-.055em;margin:56px 0 18px}
+h2{font:800 40px/1 var(--disp);letter-spacing:-.04em;margin:0}
+.lead{position:relative;z-index:1;font-size:19px;color:var(--ink2);max-width:36ch;margin:0 0 30px}
+.menu{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;width:380px}
+.big{display:flex;justify-content:space-between;align-items:center;text-align:left;font:600 19px var(--txt);background:var(--card);border:0;border-radius:999px;padding:16px 26px;transition:background .15s,color .15s}
+.big small{font:500 14px var(--txt);color:var(--soft)}
+.big:hover,.big:focus-visible{background:var(--ink);color:var(--bg)}
+.big:hover small,.big:focus-visible small{color:var(--line)}
+.big.main{background:var(--hot);color:#fff;font-size:21px;padding:20px 28px}
+.big.main small{color:#FFE0C8}
+.big.main:hover{background:var(--ink)}
+.stat{position:absolute;right:56px;top:40px;display:flex;gap:10px}
+.pill{background:var(--card);border-radius:999px;padding:8px 16px;font:600 14px var(--txt);display:flex;gap:8px;align-items:center}
+.pill b{font:800 15px var(--disp)}
+.top{display:flex;align-items:center;gap:18px;margin-bottom:22px}
+.back{border:0;background:var(--card);border-radius:999px;padding:10px 18px;font:600 15px var(--txt)}
+.back:hover{background:var(--ink);color:var(--bg)}
+.sp{flex:1}
+.grid{overscroll-behavior:contain;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;height:548px;overflow:auto;padding:4px 6px 20px 4px;scrollbar-width:thin}
+.cab{border:0;background:var(--card);border-radius:18px;padding:12px 12px 10px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:128px;position:relative}
+.cab .w{width:30px;height:6px;border-radius:3px}
+.cab b{font:800 14px/1.15 var(--disp);letter-spacing:-.02em}
+.cab span{font:500 12.5px var(--txt);color:var(--soft);margin-top:auto}
+.cab em{position:absolute;right:10px;top:8px;font:800 12px var(--disp);font-style:normal}
+.cab.off{opacity:.45}
+.cab:hover,.cab:focus-visible{background:var(--ink);color:var(--bg)}
+.cab:hover span,.cab:focus-visible span{color:var(--line)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:0;background:var(--card);border-radius:999px;padding:8px 14px;font:600 14px var(--txt)}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.slot{background:var(--card);border-radius:22px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px;border-top:6px solid}
+.slot canvas{width:120px;height:120px}
+.slot .row{display:flex;gap:6px;align-items:center}
+.sq{border:0;background:var(--bg);border-radius:12px;width:38px;height:38px;font:800 16px var(--disp)}
+.sq:hover{background:var(--ink);color:var(--bg)}
+.who{border:0;border-radius:999px;padding:7px 14px;font:600 14px var(--txt);background:var(--bg)}
+.who:hover{background:var(--ink);color:var(--bg)}
+.lbl{font:600 14px var(--txt);color:var(--soft)}
+.boards{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.bd{border:0;border-radius:18px;background:var(--card);padding:12px;font:800 14px var(--disp);text-align:left;height:70px;display:flex;align-items:flex-end;border-left:8px solid}
+.bd[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.go{border:0;background:var(--hot);color:#fff;border-radius:999px;padding:16px 34px;font:600 19px var(--txt);box-shadow:0 14px 22px -14px rgba(21,23,27,.7)}
+.go:hover{background:var(--ink)}
+.heroes{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.hero{border:0;background:var(--card);border-radius:22px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;font:600 14px var(--txt)}
+.hero canvas{width:110px;height:110px}
+.hero[aria-pressed=true]{outline:3px solid var(--hot)}
+.hero small{color:var(--soft);font-weight:500}
+.set{display:grid;grid-template-columns:1fr 1fr;gap:12px 40px;max-width:900px}
+.set label{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:18px;padding:14px 20px;font-weight:600}
+.set input[type=range]{accent-color:var(--hot);width:180px}
+.set input[type=checkbox]{accent-color:var(--hot);width:22px;height:22px}
+.keys{margin-top:22px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:900px}
+.keys div{background:var(--card);border-radius:18px;padding:12px 16px;border-top:6px solid}
+.keys b{font:800 18px var(--disp);display:block}
+kbd{font:600 13px var(--txt);background:var(--bg);border-radius:6px;padding:1px 7px}
+#pause{position:fixed;right:14px;top:14px;border:0;border-radius:999px;background:var(--card);padding:8px 14px;font:600 13px var(--txt);display:none;pointer-events:auto;z-index:3}
+#touch{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:none;justify-content:space-between;padding:0 20px;pointer-events:none;z-index:3}
+#touch button{pointer-events:auto;width:84px;height:84px;border-radius:50%;border:0;background:rgba(21,23,27,.55);color:#fff;font:800 26px var(--disp)}
+@media (pointer:coarse){body.play #touch{display:flex}}
+.modal{position:absolute;inset:0;background:rgba(21,23,27,.45);display:grid;place-items:center}
+.modal .box{background:var(--card);border-radius:28px;padding:34px 40px;width:520px;display:flex;flex-direction:column;gap:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="cv" aria-label="Игровое поле"></canvas></div>
+<div id="ui"></div>
+<button id="pause" aria-label="Пауза">Esc · пауза</button>
+<div id="touch" aria-hidden="true"><div style="display:flex;gap:12px"><button data-touch="l">←</button><button data-touch="r">→</button></div><button data-touch="a">●</button></div>
+<script>
+/*JS*/
+</script>
+</body>
+</html>

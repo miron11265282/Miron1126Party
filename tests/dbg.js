@@ -1,0 +1,3 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(); const pg = await b.newPage(); await pg.goto('http://localhost:8765/docs/play/index.html'); await pg.waitForFunction(() => window.__party);
+ console.log(await pg.evaluate(() => { const gm = GAMES.find(g => g.id === 'st_planet'); let log = []; startMini(gm, [{ slot: 0, hero: 0, bot: 3 }], { fast: 1, onEnd: () => {} }); for (let f = 0; f < 1500 && MG; f++) { miniUpdate(1 / 60); const p = MG && MG.pl[0]; if (p && f % 20 == 0) log.push([MG.phase, p.r, p.pot, p.st, p.sc].join(',')); } return log.join(' | '); })); await b.close(); })();

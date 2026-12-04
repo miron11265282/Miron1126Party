@@ -1,0 +1,38 @@
+name: Windows EXE
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { description: 'Release tag', default: 'v1.0.0' }
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Copy game
+        shell: bash
+        run: cp -r docs/play desktop/app
+      - name: Build exe
+        working-directory: desktop
+        run: |
+          npm install
+          npm run dist
+      - name: Zip (offline browser version)
+        shell: bash
+        run: cd docs/play && 7z a ../../Miron1126Party-Web.zip .
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag }}
+          target_commitish: main
+          name: Miron1126Party ${{ inputs.tag }}
+          body_path: RELEASE_NOTES.md
+          make_latest: true
+          files: |
+            desktop/dist/Miron1126Party-Setup.exe
+            desktop/dist/Miron1126Party-Setup.exe.blockmap
+            desktop/dist/latest.yml
+            desktop/dist/Miron1126Party-Portable.exe
+            Miron1126Party-Web.zip

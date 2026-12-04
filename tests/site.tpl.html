@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miron1126Party — вечеринка и <!--N--> мини-игр</title>
+<meta name="description" content="Вечеринка на 1–4 игроков за одной клавиатурой: доска, кубик, звёзды и мини-игры из миров PhoneLogy, Кухни и Signal Lost.">
+<meta property="og:image" content="img/board.jpg">
+<link rel="icon" href="play/icon-192.png">
+<style>
+@import url(play/f/fonts.css);
+:root{--bg:#E7E9EC;--card:#F5F6F7;--ink:#15171B;--ink2:#2E333A;--soft:#5F6670;--line:#C9CDD3;--hot:#F2700C;--disp:'Unbounded','Golos Text',system-ui,sans-serif;--txt:'Golos Text',system-ui,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;font:17px/1.6 var(--txt);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+a{color:inherit}a:focus-visible,.btn:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+.top{position:sticky;top:0;z-index:5;background:rgba(231,233,236,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;gap:4px;align-items:center;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+.top a{color:var(--ink2);text-decoration:none;font-size:15px;padding:6px 14px;border-radius:999px}.top a:hover{background:var(--card);color:var(--ink)}
+.top .logo{font:800 16px var(--disp);letter-spacing:-.03em;color:var(--ink);margin-right:auto;padding-left:0}.top .logo:hover{background:none}
+.wall{position:relative;overflow:hidden;padding:72px 0 56px}
+.wall::after{content:"Party";position:absolute;left:-.04em;bottom:-.2em;font:800 clamp(120px,22vw,320px)/1 var(--disp);letter-spacing:-.05em;color:rgba(21,23,27,.055);white-space:nowrap;pointer-events:none}
+.wall>*{position:relative;z-index:1}
+h1{font:800 clamp(44px,7vw,92px)/.95 var(--disp);letter-spacing:-.05em;margin:0;text-wrap:balance}
+h2{font:800 clamp(28px,3.6vw,44px)/1.05 var(--disp);letter-spacing:-.04em;margin:0 0 18px;text-wrap:balance}
+.lead{color:var(--ink2);font-size:20px;max-width:42ch;margin:22px 0 30px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font:600 16px var(--txt);text-decoration:none;color:#fff;background:var(--ink);border-radius:999px;padding:14px 28px;display:inline-block;box-shadow:0 14px 22px -14px rgba(21,23,27,.7);transition:background .2s}
+.btn.hot{background:var(--hot)}.btn:hover{background:var(--hot)}.btn.hot:hover{background:var(--ink)}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:none}.btn.ghost:hover{background:var(--ink);color:#fff}
+.shot{display:block;width:100%;height:auto;border-radius:22px;box-shadow:0 30px 60px -30px rgba(21,23,27,.45)}
+.hero-shot{margin-top:44px}
+.sec{padding:64px 0}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.facts div{background:var(--card);border-radius:20px;padding:20px 22px}.facts b{font:800 34px/1 var(--disp);display:block;letter-spacing:-.03em}.facts span{color:var(--soft);font-size:15px}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.gal img{width:100%;height:auto;border-radius:16px;display:block}
+.w{margin-bottom:30px}.w h3{font:800 20px var(--disp);display:flex;align-items:center;gap:10px;margin:0 0 12px;letter-spacing:-.02em}.w h3 i{width:26px;height:8px;border-radius:4px}.w h3 span{color:var(--soft);font-size:15px}
+.w ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.w li{background:var(--card);border-radius:16px;padding:12px 16px}.w li b{display:block;font-weight:600}.w li span{font-size:14px;color:var(--soft);line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.keys div{background:var(--card);border-radius:18px;padding:16px 20px;border-top:6px solid}.keys b{font:800 20px var(--disp);display:block}
+kbd{font:600 14px var(--txt);background:var(--bg);border-radius:6px;padding:2px 8px}
+footer{padding:40px 0 60px;color:var(--soft);font-size:15px}
+@media (max-width:860px){.facts,.keys{grid-template-columns:1fr 1fr}.gal,.w ul{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap"><a class="logo" href="#">Miron1126Party</a><a href="#games">Мини-игры</a><a href="#keys">Управление</a><a href="https://github.com/miron11265282/Miron1126Party">GitHub</a></div></nav>
+<header class="wall"><div class="wrap">
+<h1>Miron1126<br>Party</h1>
+<p class="lead">Вечеринка на 1–4 игроков за одной клавиатурой. Бросай кубик, покупай звёзды и после каждого хода бейся в мини-игре.</p>
+<div class="btns"><a class="btn hot" href="play/">Играть в браузере</a><a class="btn" href="https://github.com/miron11265282/Miron1126Party/releases/latest/download/Miron1126Party-Setup.exe">Скачать для Windows</a><a class="btn ghost" href="https://github.com/miron11265282/Miron1126Party/releases/latest">Все файлы</a></div>
+<img class="shot hero-shot" src="img/board.jpg" width="1280" height="720" alt="Доска «Кухня»: четыре героя, клетки, звезда и монеты">
+</div></header>
+<section class="sec"><div class="wrap">
+<div class="facts"><div><b><!--N--></b><span>мини-игр в версии 1.0</span></div><div><b>6</b><span>досок для вечеринки</span></div><div><b>1–4</b><span>игрока, остальных заменят боты</span></div><div><b>12</b><span>героев, открываются за монеты</span></div></div>
+</div></section>
+<section class="sec" style="padding-top:0"><div class="wrap">
+<h2>Как это выглядит</h2>
+<div class="gal"><img src="img/g_c_burger.jpg" width="1280" height="720" alt="Бургер-башня" loading="lazy"><img src="img/g_s_trace.jpg" width="1280" height="720" alt="Трассировка" loading="lazy"><img src="img/g_c_chop.jpg" width="1280" height="720" alt="Нарезка в ритм" loading="lazy"><img src="img/g_p_magnet.jpg" width="1280" height="720" alt="Магнит на свалке" loading="lazy"><img src="img/g_m_courier.jpg" width="1280" height="720" alt="Курьер" loading="lazy"><img src="img/menu.jpg" width="1280" height="720" alt="Главное меню" loading="lazy"></div>
+</div></section>
+<section class="sec" id="games"><div class="wrap">
+<h2>Все мини-игры</h2>
+<!--LIST-->
+</div></section>
+<section class="sec" id="keys"><div class="wrap">
+<h2>Управление</h2>
+<p class="lead" style="margin-top:0">У каждого игрока три клавиши: влево, вправо и действие. Геймпады подключаются сами. Одному игроку подходят стрелки, пробел и мышь.</p>
+<div class="keys"><div style="border-color:#F2700C"><b>P1</b><kbd>A</kbd> <kbd>D</kbd> <kbd>W</kbd></div><div style="border-color:#2D6CDF"><b>P2</b><kbd>J</kbd> <kbd>L</kbd> <kbd>I</kbd></div><div style="border-color:#17A673"><b>P3</b><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd></div><div style="border-color:#C2399B"><b>P4</b><kbd>4</kbd> <kbd>6</kbd> <kbd>8</kbd> на цифровом блоке</div></div>
+</div></section>
+<footer><div class="wrap">Miron1126 · Миры PhoneLogy, Кухни и Signal Lost в одной вечеринке.</div></footer>
+</body>
+</html>

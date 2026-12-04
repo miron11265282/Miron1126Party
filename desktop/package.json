@@ -1,0 +1,39 @@
+{
+  "name": "miron1126party",
+  "productName": "Miron1126Party",
+  "version": "1.0.0",
+  "description": "Miron1126Party — party board game with mini-games",
+  "author": "Miron1126",
+  "main": "main.js",
+  "scripts": {
+    "dist": "electron-builder --win nsis portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "build": {
+    "appId": "com.miron1126.party",
+    "productName": "Miron1126Party",
+    "files": ["main.js", "app/**/*"],
+    "directories": { "output": "dist", "buildResources": "build" },
+    "win": { "icon": "build/icon.ico", "target": ["nsis", "portable"] },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Miron1126Party",
+      "artifactName": "Miron1126Party-Setup.exe",
+      "installerLanguages": ["ru_RU", "en_US"],
+      "language": "1049",
+      "runAfterFinish": true
+    },
+    "portable": { "artifactName": "Miron1126Party-Portable.exe" },
+    "publish": [{ "provider": "github", "owner": "miron11265282", "repo": "Miron1126Party" }]
+  },
+  "homepage": "https://miron11265282.github.io/Miron1126Party/"
+}
